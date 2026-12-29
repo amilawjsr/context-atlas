@@ -1,24 +1,18 @@
 # Context Atlas
 
-**An interactive, page-by-page visual learning studio for RAG, GraphRAG, Agentic Search, and Context Engineering.**
+**A futuristic, pan-and-zoom interactive visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
 
 Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.github.io/context-atlas/)**
 
 ---
 
-## Interactive Studios (Click-Through Flow, Zero Endless Scroll)
+## Features
 
-- **00 Big Picture Map:** Living interactive system canvas showing Naive RAG, Hybrid + GraphRAG, and Agentic Search side by side. Click any zone to launch its studio.
-- **01 Failure Cascade:** Interactive 7-stage pipeline with animated signal pipes and live multiplicative reliability survival curves.
-- **02 Chunking Studio:** Visual document slicer comparing Fixed, Recursive, Semantic, Parent-Child, Contextual Retrieval, and Late Chunking.
-- **03 Latent Space & ANN:** Animated HTML5 Canvas showing isotropic ideals vs anisotropic cones, domain shift, Hybrid RRF, ColBERT MaxSim, and vector quantization.
-- **04 GraphRAG & Limits:** Interactive Knowledge Graph comparing Flat Vector, Microsoft GraphRAG, HippoRAG 2 (PPR), and LightRAG with a live Fault Switchboard (Entity Split, Supernode Explosion, Cypher Drift, Graph DB Limits).
-- **05 Context Rot Lab:** Interactive token ribbon heatmap, Lost in the Middle U-curve, RULER effective window collapse, and KV-cache physics.
-- **06 Agentic Search Studio:** Animated live control flow graph stepping through Static RAG, CRAG, and Agentic loops on real production scenarios.
-- **07 Complete 23-Technique Taxonomy:** Filterable interactive constellation map across 6 architectural families.
-- **08 SLMs & Hard Systems:** Live SLM vs Frontier model router plus visual blueprints for ACLs, CDC freshness, dirty PDFs, p99 waterfalls, eval drift, and prompt injection.
-- **09 Capabilities & Stack Builder:** Interactive architecture recommender and honest CAN / FRAGILE / CANNOT matrix.
-- **10 Research Paper Atlas:** Filterable deck of 16 landmark papers (2020 to 2026).
+- **Huge Interactive Pan & Zoom Universe Map (`00`):** Drag to pan, scroll or pinch to zoom, fly to architectural zones, trace live signal conduits across Naive RAG, Hybrid + GraphRAG, and Agentic Search, and click any node to launch its studio.
+- **Visual Myth-Busting Arena (`09`):** Animated visual dissections of the 7 biggest community myths in RAG and long-context AI.
+- **11 Dedicated Interactive Studios:** 7-Stage Cascade, Chunking Studio, Latent Space & ANN Canvas, GraphRAG & Failure Switchboard, Context Rot Lab, Agentic Search Control Graph, 23-Technique Taxonomy Constellation, SLMs & Hard Systems, Myth-Busting Arena, Capabilities & Stack Builder, and Research Paper Atlas.
+- **Futuristic Glass Navigation:** Floating orbital command bar with GitHub Star button, PayPal donation link, mobile touch swipe gestures, and Obsidian Dark / Light Studio toggle.
+- **Typography:** Powered by Satoshi, General Sans, and JetBrains Mono.
 
 ## Local Development
 
@@ -33,9 +27,11 @@ Build for production:
 npm run build
 ```
 
-## Contributing
+## Contributing & Support
 
-Pull requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to add new papers, techniques, or visual labs.
+- Star this repository on GitHub if you find Context Atlas useful.
+- Contributions are welcome via Pull Requests. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Configure your PayPal donation URL in [src/config/links.ts](src/config/links.ts).
 
 ## License
 
