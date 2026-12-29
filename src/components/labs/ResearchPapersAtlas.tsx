@@ -24,7 +24,7 @@ export const ResearchPapersAtlas: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 10"
+        stepBadge="Studio 11"
         title="Landmark Research Paper Atlas (2020 to 2026)"
         oneLiner="Primary literature behind every simulation in Context Atlas. Open a PR on GitHub to add new 2026 papers."
         accent="blue"
