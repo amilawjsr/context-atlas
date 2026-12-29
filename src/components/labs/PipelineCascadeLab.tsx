@@ -1,62 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Flame,
-  Gauge,
-  Layers,
-  RotateCcw,
-  Sparkles,
-  Wrench,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle2, Flame, RotateCcw, Wrench } from 'lucide-react';
 import { PIPELINE_STAGES } from '../../data/ragData';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { StudioPageHeader } from '../ui/StudioPageHeader';
 
-interface Preset {
-  id: string;
-  label: string;
-  badge: string;
-  description: string;
-  values: number[];
-}
+type PresetId = 'naive' | 'dirty-pdf' | 'hybrid-rerank' | 'agentic-prod';
 
-const PRESETS: Preset[] = [
-  {
-    id: 'naive',
-    label: 'Naive Prototype',
-    badge: '24% E2E',
-    description: 'Raw PyPDF extract + fixed 512-char split + general embeddings + dense Top-10 + no reranker.',
-    values: [82, 78, 80, 76, 84, 82, 88],
-  },
-  {
-    id: 'dirty-pdf',
-    label: 'Dirty Enterprise PDFs',
-    badge: '20% E2E',
-    description: 'Scanned multi-column tables + orphaned pronouns poison every downstream stage before search even runs.',
-    values: [64, 70, 82, 80, 88, 84, 90],
-  },
-  {
-    id: 'hybrid-rerank',
-    label: 'Hybrid + Rerank',
-    badge: '61% E2E',
-    description: 'Layout-aware parsing + contextual chunks + Hybrid BM25/Dense + Cross-Encoder Top-5 + bookend packing.',
-    values: [94, 93, 92, 92, 95, 93, 93],
-  },
-  {
-    id: 'agentic-prod',
-    label: 'Optimized + Verify',
-    badge: '77% E2E',
-    description: 'VLM parsing + Contextual/Late chunking + Domain embeddings + Agentic retry + NLI citation check.',
-    values: [97, 96, 95, 96, 97, 96, 97],
-  },
-];
+const PRESET_VALUES: Record<PresetId, number[]> = {
+  naive: [82, 78, 80, 76, 84, 82, 88],
+  'dirty-pdf': [64, 70, 82, 80, 88, 84, 90],
+  'hybrid-rerank': [94, 93, 92, 92, 95, 93, 93],
+  'agentic-prod': [97, 96, 95, 96, 97, 96, 97],
+};
 
 export const PipelineCascadeLab: React.FC = () => {
-  const [accuracies, setAccuracies] = useState<number[]>(
-    PIPELINE_STAGES.map((s) => s.defaultAccuracy),
-  );
-  const [selectedIdx, setSelectedIdx] = useState<number>(2);
-  const [activePreset, setActivePreset] = useState<string>('custom');
+  const [accuracies, setAccuracies] = useState<number[]>(PRESET_VALUES['naive']);
+  const [selectedIdx, setSelectedIdx] = useState<number>(3);
+  const [preset, setPreset] = useState<PresetId>('naive');
 
   const cumulative = useMemo(() => {
     let running = 1;
@@ -67,8 +28,6 @@ export const PipelineCascadeLab: React.FC = () => {
   }, [accuracies]);
 
   const endToEnd = cumulative[cumulative.length - 1];
-  const noiseAccumulated = 100 - endToEnd;
-
   const weakestIdx = useMemo(() => {
     let minI = 0;
     accuracies.forEach((v, i) => {
@@ -79,19 +38,18 @@ export const PipelineCascadeLab: React.FC = () => {
 
   const selectedStage = PIPELINE_STAGES[selectedIdx];
 
-  const applyPreset = (preset: Preset) => {
-    setAccuracies([...preset.values]);
-    setActivePreset(preset.id);
+  const handlePreset = (next: PresetId) => {
+    setPreset(next);
+    setAccuracies([...PRESET_VALUES[next]]);
   };
 
   const handleSlider = (idx: number, val: number) => {
     const next = [...accuracies];
     next[idx] = val;
     setAccuracies(next);
-    setActivePreset('custom');
   };
 
-  const statusColor =
+  const scoreColor =
     endToEnd >= 70
       ? 'text-emerald-600 dark:text-emerald-400'
       : endToEnd >= 45
@@ -99,129 +57,112 @@ export const PipelineCascadeLab: React.FC = () => {
       : 'text-rose-600 dark:text-rose-400';
 
   return (
-    <div className="space-y-6">
-      {/* Preset Control Ribbon */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {PRESETS.map((preset) => (
+    <div className="space-y-5">
+      <StudioPageHeader
+        stepBadge="Studio 01"
+        title="The 7-Stage Pipeline & Failure Cascade"
+        oneLiner="Errors multiply across every hop. Tune any stage slider or switch presets to watch signal survive or collapse."
+        accent="blue"
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              layoutId="pipeline-preset"
+              value={preset}
+              onChange={handlePreset}
+              size="sm"
+              options={[
+                { id: 'naive', label: 'Naive', badge: '24%' },
+                { id: 'dirty-pdf', label: 'Dirty PDFs', badge: '20%' },
+                { id: 'hybrid-rerank', label: 'Hybrid', badge: '61%' },
+                { id: 'agentic-prod', label: 'Verified', badge: '77%' },
+              ]}
+            />
             <button
-              key={preset.id}
-              onClick={() => applyPreset(preset)}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
-                activePreset === preset.id
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                  : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-blue-500/60'
-              }`}
+              type="button"
+              onClick={() => handlePreset('naive')}
+              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              title="Reset sliders"
+              aria-label="Reset sliders"
             >
-              <span>{preset.label}</span>
-              <span
-                className={`font-mono text-xs px-1.5 py-0.5 rounded-md ${
-                  activePreset === preset.id
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
-                }`}
-              >
-                {preset.badge}
-              </span>
+              <RotateCcw className="w-4 h-4" />
             </button>
-          ))}
-        </div>
-
-        <button
-          onClick={() => {
-            setAccuracies(PIPELINE_STAGES.map((s) => s.defaultAccuracy));
-            setActivePreset('custom');
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-subtle)] border border-[var(--border-color)] cursor-pointer"
-        >
-          <RotateCcw className="w-4 h-4" />
-          Reset
-        </button>
-      </div>
-
-      {/* Main Visual Stage: Animated 7-Node Flow + Compounding Survival Curve */}
-      <div className="atlas-card overflow-hidden">
-        {/* Top Live Telemetry Bar */}
-        <div className="px-5 py-4 border-b border-[var(--border-color)] bg-[var(--bg-subtle)]/60 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Gauge className="w-5 h-5 text-[var(--accent-blue)]" />
-            <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                Multiplicative Survival Formula: P(answer) = ∏ pᵢ
-              </div>
-              <div className="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
-                Even strong 85% stages compound into catastrophic failure across 7 hops
-              </div>
-            </div>
           </div>
+        }
+      />
 
+      {/* Main Visual Stage */}
+      <div className="studio-card overflow-hidden">
+        {/* Live Numeric Strip */}
+        <div className="px-5 py-3.5 border-b border-[var(--border-color)] bg-[var(--bg-subtle)]/55 flex flex-wrap items-center justify-between gap-4">
+          <div className="font-mono text-xs sm:text-sm font-bold text-[var(--text-secondary)]">
+            P(answer) = P1 × P2 × P3 × P4 × P5 × P6 × P7
+          </div>
           <div className="flex items-center gap-5">
-            <div className="text-right">
-              <div className="text-xs font-mono uppercase text-[var(--text-muted)]">
-                End-to-End Reliability
-              </div>
-              <div className={`text-3xl font-extrabold font-mono leading-none mt-1 ${statusColor}`}>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-mono uppercase text-[var(--text-muted)]">End to End</span>
+              <span className={`text-2xl sm:text-3xl font-extrabold font-mono ${scoreColor}`}>
                 {endToEnd.toFixed(1)}%
-              </div>
+              </span>
             </div>
-            <div className="h-10 w-px bg-[var(--border-color)]" />
-            <div className="text-right">
-              <div className="text-xs font-mono uppercase text-[var(--text-muted)]">
-                Compounded Error / Noise
-              </div>
-              <div className="text-2xl font-bold font-mono leading-none mt-1 text-rose-600 dark:text-rose-400">
-                {noiseAccumulated.toFixed(1)}%
-              </div>
+            <div className="h-6 w-px bg-[var(--border-color)]" />
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-mono uppercase text-[var(--text-muted)]">Lost to Noise</span>
+              <span className="text-xl sm:text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
+                {(100 - endToEnd).toFixed(1)}%
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Interactive Pipeline SVG Flow Canvas */}
-        <div className="blueprint-grid p-4 sm:p-6 overflow-x-auto">
+        {/* Animated Signal Flow & Decay SVG */}
+        <div className="studio-canvas p-4 sm:p-5 overflow-x-auto">
           <div className="min-w-[860px]">
             <svg
-              viewBox="0 0 1050 302"
+              viewBox="0 0 1050 288"
               className="w-full h-auto select-none"
               role="img"
-              aria-label="Interactive 7-stage RAG pipeline reliability cascade"
+              aria-label="7-stage RAG reliability flow and signal survival curve"
             >
               <defs>
-                <linearGradient id="survivalArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#dc2626" stopOpacity="0.04" />
+                <linearGradient id="survFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2563eb" stopOpacity="0.26" />
+                  <stop offset="100%" stopColor="#e11d48" stopOpacity="0.03" />
                 </linearGradient>
-                <linearGradient id="survivalLine" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="survStroke" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#2563eb" />
                   <stop offset="50%" stopColor="#7c3aed" />
-                  <stop offset="100%" stopColor={endToEnd >= 65 ? '#059669' : endToEnd >= 45 ? '#d97706' : '#dc2626'} />
+                  <stop
+                    offset="100%"
+                    stopColor={endToEnd >= 65 ? '#059669' : endToEnd >= 45 ? '#d97706' : '#e11d48'}
+                  />
                 </linearGradient>
               </defs>
 
-              {/* Connecting Animated Signal Pipes */}
+              {/* Connecting Signal Pipes with Thickness Proportional to Surviving Signal */}
               {PIPELINE_STAGES.slice(0, -1).map((stage, idx) => {
-                const x1 = 96 + idx * 146 + 61;
-                const x2 = 96 + (idx + 1) * 146 - 61;
+                const x1 = 96 + idx * 146 + 58;
+                const x2 = 96 + (idx + 1) * 146 - 58;
                 const surv = cumulative[idx];
-                const strokeColor =
-                  surv >= 70 ? '#10b981' : surv >= 45 ? '#f59e0b' : '#ef4444';
+                const strokeColor = surv >= 70 ? '#10b981' : surv >= 45 ? '#f59e0b' : '#ef4444';
+                const thickness = Math.max(2.5, (surv / 100) * 7);
                 return (
                   <g key={`pipe-${stage.id}`}>
                     <line
                       x1={x1}
-                      y1={66}
+                      y1={64}
                       x2={x2}
-                      y2={66}
+                      y2={64}
                       stroke="var(--border-strong)"
-                      strokeWidth="6"
+                      strokeWidth="7"
                       strokeLinecap="round"
                     />
                     <line
                       x1={x1}
-                      y1={66}
+                      y1={64}
                       x2={x2}
-                      y2={66}
+                      y2={64}
                       stroke={strokeColor}
-                      strokeWidth="3.5"
+                      strokeWidth={thickness}
                       strokeLinecap="round"
                       className="animate-dash-flow"
                     />
@@ -229,113 +170,88 @@ export const PipelineCascadeLab: React.FC = () => {
                 );
               })}
 
-              {/* 7 Clickable Stage Nodes */}
+              {/* 7 Clickable Stage Cards */}
               {PIPELINE_STAGES.map((stage, idx) => {
                 const cx = 96 + idx * 146;
                 const isSelected = selectedIdx === idx;
                 const isWeakest = weakestIdx === idx;
                 const acc = accuracies[idx];
-                const ringColor =
+                const accColor =
                   acc >= 90 ? '#10b981' : acc >= 80 ? '#3b82f6' : acc >= 70 ? '#f59e0b' : '#ef4444';
 
                 return (
-                  <g
-                    key={stage.id}
-                    onClick={() => setSelectedIdx(idx)}
-                    className="cursor-pointer"
-                  >
+                  <g key={stage.id} onClick={() => setSelectedIdx(idx)} className="cursor-pointer">
                     {isSelected && (
                       <rect
-                        x={cx - 66}
-                        y={18}
-                        width={132}
+                        x={cx - 63}
+                        y={16}
+                        width={126}
                         height={96}
-                        rx={16}
+                        rx={18}
                         fill="none"
                         stroke={stage.color}
                         strokeWidth="2.5"
                         strokeDasharray="5 4"
                       />
                     )}
-
                     <rect
-                      x={cx - 61}
-                      y={23}
-                      width={122}
+                      x={cx - 58}
+                      y={21}
+                      width={116}
                       height={86}
-                      rx={13}
+                      rx={15}
                       fill="var(--bg-card)"
                       stroke={isSelected ? stage.color : 'var(--border-strong)'}
                       strokeWidth={isSelected ? 2.5 : 1.5}
                     />
-
-                    {/* Stage number pill */}
-                    <rect
-                      x={cx - 52}
-                      y={31}
-                      width={26}
-                      height={18}
-                      rx={6}
-                      fill={stage.color}
-                    />
+                    <rect x={cx - 48} y={30} width={25} height={18} rx={6} fill={stage.color} />
                     <text
-                      x={cx - 39}
-                      y={44}
+                      x={cx - 35.5}
+                      y={42.5}
                       textAnchor="middle"
                       fill="#ffffff"
                       fontSize="10.5"
                       fontWeight="700"
-                      fontFamily="JetBrains Mono, monospace"
+                      fontFamily="Geist Mono, monospace"
                     >
                       0{stage.index}
                     </text>
 
-                    {/* Weakest bottleneck tag cleanly separated */}
                     {isWeakest && (
                       <g>
-                        <rect
-                          x={cx - 20}
-                          y={31}
-                          width={72}
-                          height={18}
-                          rx={6}
-                          fill="#dc2626"
-                        />
+                        <rect x={cx - 17} y={30} width={66} height={18} rx={6} fill="#e11d48" />
                         <text
                           x={cx + 16}
-                          y={43.5}
+                          y={42.5}
                           textAnchor="middle"
                           fill="#ffffff"
                           fontSize="9"
                           fontWeight="700"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontFamily="Geist Mono, monospace"
                         >
-                          BOTTLENECK
+                          WEAKEST
                         </text>
                       </g>
                     )}
 
-                    {/* Stage Name */}
                     <text
                       x={cx}
-                      y={71}
+                      y={70}
                       textAnchor="middle"
                       fill="var(--text-primary)"
-                      fontSize="12"
-                      fontWeight="700"
+                      fontSize="13.5"
+                      fontWeight="800"
                     >
                       {stage.shortName}
                     </text>
-
-                    {/* Stage Accuracy Pill */}
                     <text
                       x={cx}
-                      y={95}
+                      y={93}
                       textAnchor="middle"
-                      fill={ringColor}
-                      fontSize="15"
+                      fill={accColor}
+                      fontSize="15.5"
                       fontWeight="800"
-                      fontFamily="JetBrains Mono, monospace"
+                      fontFamily="Geist Mono, monospace"
                     >
                       {acc}%
                     </text>
@@ -343,26 +259,14 @@ export const PipelineCascadeLab: React.FC = () => {
                 );
               })}
 
-              {/* Compounding Survival Decay Curve Below */}
-              <g transform="translate(0, 140)">
-                <text
-                  x="16"
-                  y="12"
-                  fill="var(--text-muted)"
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  CUMULATIVE SIGNAL SURVIVAL (%)
-                </text>
-
-                {/* Horizontal Grid Lines (100%, 50%, 0%) */}
+              {/* Survival Decay Curve */}
+              <g transform="translate(0, 134)">
                 {[100, 50, 0].map((tick) => {
-                  const y = 34 + ((100 - tick) / 100) * 105;
+                  const y = 26 + ((100 - tick) / 100) * 102;
                   return (
                     <g key={tick}>
                       <line
-                        x1="62"
+                        x1="64"
                         y1={y}
                         x2="995"
                         y2={y}
@@ -370,12 +274,12 @@ export const PipelineCascadeLab: React.FC = () => {
                         strokeDasharray="4 4"
                       />
                       <text
-                        x="52"
+                        x="54"
                         y={y + 4}
                         textAnchor="end"
                         fill="var(--text-muted)"
                         fontSize="11"
-                        fontFamily="JetBrains Mono, monospace"
+                        fontFamily="Geist Mono, monospace"
                       >
                         {tick}%
                       </text>
@@ -383,37 +287,29 @@ export const PipelineCascadeLab: React.FC = () => {
                   );
                 })}
 
-                {/* Filled Area */}
                 <path
-                  d={`M 96 ${34 + ((100 - cumulative[0]) / 100) * 105} ${cumulative
-                    .map((val, idx) => `L ${96 + idx * 146} ${34 + ((100 - val) / 100) * 105}`)
-                    .join(' ')} L ${96 + 6 * 146} 139 L 96 139 Z`}
-                  fill="url(#survivalArea)"
+                  d={`M 96 ${26 + ((100 - cumulative[0]) / 100) * 102} ${cumulative
+                    .map((val, idx) => `L ${96 + idx * 146} ${26 + ((100 - val) / 100) * 102}`)
+                    .join(' ')} L ${96 + 6 * 146} 128 L 96 128 Z`}
+                  fill="url(#survFill)"
                 />
-
-                {/* Curve Path */}
                 <path
-                  d={`M 96 ${34 + ((100 - cumulative[0]) / 100) * 105} ${cumulative
-                    .map((val, idx) => `L ${96 + idx * 146} ${34 + ((100 - val) / 100) * 105}`)
+                  d={`M 96 ${26 + ((100 - cumulative[0]) / 100) * 102} ${cumulative
+                    .map((val, idx) => `L ${96 + idx * 146} ${26 + ((100 - val) / 100) * 102}`)
                     .join(' ')}`}
                   fill="none"
-                  stroke="url(#survivalLine)"
+                  stroke="url(#survStroke)"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
 
-                {/* Data Points & Cumulative Labels */}
                 {cumulative.map((val, idx) => {
                   const cx = 96 + idx * 146;
-                  const cy = 34 + ((100 - val) / 100) * 105;
+                  const cy = 26 + ((100 - val) / 100) * 102;
                   const isSelected = idx === selectedIdx;
                   return (
-                    <g
-                      key={`pt-${idx}`}
-                      onClick={() => setSelectedIdx(idx)}
-                      className="cursor-pointer"
-                    >
+                    <g key={`pt-${idx}`} onClick={() => setSelectedIdx(idx)} className="cursor-pointer">
                       <circle
                         cx={cx}
                         cy={cy}
@@ -427,7 +323,7 @@ export const PipelineCascadeLab: React.FC = () => {
                         y={cy - 28}
                         width={48}
                         height={20}
-                        rx={6}
+                        rx={7}
                         fill="var(--bg-card)"
                         stroke="var(--border-color)"
                       />
@@ -438,7 +334,7 @@ export const PipelineCascadeLab: React.FC = () => {
                         fill="var(--text-primary)"
                         fontSize="11.5"
                         fontWeight="700"
-                        fontFamily="JetBrains Mono, monospace"
+                        fontFamily="Geist Mono, monospace"
                       >
                         {val.toFixed(0)}%
                       </text>
@@ -448,34 +344,26 @@ export const PipelineCascadeLab: React.FC = () => {
               </g>
             </svg>
           </div>
-          <p className="text-xs font-mono text-[var(--text-muted)] mt-2 text-center sm:hidden">
-            ← Swipe horizontally to inspect all 7 stages →
-          </p>
         </div>
 
-        {/* Per-Stage Interactive Sliders Strip */}
-        <div className="p-5 border-t border-[var(--border-color)] bg-[var(--bg-card)]">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-bold uppercase tracking-wider font-mono text-[var(--text-muted)] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[var(--accent-blue)]" />
-              Tune Each Stage Reliability (Click Any Stage to Inspect Anatomy)
-            </span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Bottom Split: Tactile Sliders + Crisp Visual Stage Inspector */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 border-t border-[var(--border-color)]">
+          {/* Sliders (7 cols) */}
+          <div className="lg:col-span-7 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-[var(--border-color)] grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-[var(--bg-card)]">
             {PIPELINE_STAGES.map((stage, idx) => {
-              const isSelected = idx === selectedIdx;
+              const active = idx === selectedIdx;
               return (
                 <div
                   key={stage.id}
                   onClick={() => setSelectedIdx(idx)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-blue-500 bg-blue-500/5 ring-2 ring-blue-500/20'
-                      : 'border-[var(--border-color)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)]'
+                    active
+                      ? 'border-blue-500 bg-blue-500/6 ring-2 ring-blue-500/15'
+                      : 'border-[var(--border-color)] bg-[var(--bg-subtle)]/45 hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-[var(--text-primary)] truncate">
+                    <span className="text-xs font-bold text-[var(--text-primary)]">
                       {stage.index}. {stage.shortName}
                     </span>
                     <span className="text-xs font-mono font-bold text-[var(--accent-blue)]">
@@ -488,116 +376,64 @@ export const PipelineCascadeLab: React.FC = () => {
                     max={99}
                     value={accuracies[idx]}
                     onChange={(e) => handleSlider(idx, Number(e.target.value))}
-                    className="atlas-slider"
+                    className="studio-slider"
                     aria-label={`${stage.name} reliability`}
                   />
                 </div>
               );
             })}
           </div>
-        </div>
-      </div>
 
-      {/* Selected Stage Deep Visual Anatomy Panel */}
-      <div className="atlas-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[var(--border-color)]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span
-                className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-white"
-                style={{ backgroundColor: selectedStage.color }}
-              >
-                STAGE 0{selectedStage.index}
-              </span>
-              <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-                {selectedStage.barnettFailure}
+          {/* Crisp Visual Inspector (5 cols) */}
+          <motion.div
+            key={selectedStage.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="lg:col-span-5 p-4 sm:p-5 bg-[var(--bg-card)] flex flex-col justify-between gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold text-white"
+                  style={{ backgroundColor: selectedStage.color }}
+                >
+                  STAGE 0{selectedStage.index}
+                </span>
+                <span className="text-base font-extrabold text-[var(--text-primary)]">
+                  {selectedStage.name}
+                </span>
+              </div>
+              <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">
+                {selectedStage.failureTag}
               </span>
             </div>
-            <h3 className="text-2xl font-extrabold text-[var(--text-primary)]">
-              {selectedStage.name}
-            </h3>
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] mt-1">
-              {selectedStage.whatHappens}
-            </p>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setSelectedIdx((selectedIdx + 6) % 7)}
-              className="px-3 py-2 rounded-lg text-sm font-semibold border border-[var(--border-color)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-            >
-              ← Prev
-            </button>
-            <button
-              onClick={() => setSelectedIdx((selectedIdx + 1) % 7)}
-              className="px-3 py-2 rounded-lg text-sm font-semibold bg-[var(--text-primary)] text-[var(--bg-page)] hover:opacity-90 cursor-pointer flex items-center gap-1"
-            >
-              Next Stage <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+            <div className="space-y-2">
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                <Flame className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>{selectedStage.noiseChip}</span>
+              </div>
 
-        {/* Noise Injected Callout */}
-        <div className="my-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
-          <Flame className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              Noise &amp; Distortion Injected Here
+              <div className="p-2.5 rounded-xl bg-rose-500/8 border border-rose-500/20 flex items-start gap-2 text-sm text-[var(--text-primary)]">
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <span>{selectedStage.breaksShort}</span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 flex items-start gap-2 text-sm text-[var(--text-primary)]">
+                <Wrench className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span>{selectedStage.fixShort}</span>
+              </div>
             </div>
-            <p className="text-base text-[var(--text-primary)] mt-0.5 font-medium">
-              {selectedStage.noiseAdded}
-            </p>
-          </div>
-        </div>
 
-        {/* Side-by-side Failure Modes vs Optimizations */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="p-4 sm:p-5 rounded-xl bg-rose-500/5 border border-rose-500/20">
-            <h4 className="text-base font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-5 h-5" />
-              Where Things Go Wrong
-            </h4>
-            <ul className="space-y-2.5">
-              {selectedStage.whereItBreaks.map((item, i) => (
-                <li
-                  key={i}
-                  className="text-[15.5px] sm:text-base text-[var(--text-secondary)] flex items-start gap-2.5 leading-snug"
-                >
-                  <span className="mt-1.5 w-2 h-2 rounded-full bg-rose-500 shrink-0" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-            <h4 className="text-base font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2 mb-3">
-              <Wrench className="w-5 h-5" />
-              Where Optimization Happens
-            </h4>
-            <ul className="space-y-2.5">
-              {selectedStage.optimizations.map((item, i) => (
-                <li
-                  key={i}
-                  className="text-[15.5px] sm:text-base text-[var(--text-secondary)] flex items-start gap-2.5 leading-snug"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-1" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom Insight Bar */}
-        <div className="mt-5 pt-4 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[var(--accent-violet)]" />
-            Improving the weakest bottleneck stage always delivers the highest multiplicative gain.
-          </span>
-          <span className="font-mono text-xs">
-            Weakest Stage: #{weakestIdx + 1} {PIPELINE_STAGES[weakestIdx].shortName} ({accuracies[weakestIdx]}%)
-          </span>
+            <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] pt-1">
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                Click any node above to inspect
+              </span>
+              <span>Weakest: {PIPELINE_STAGES[weakestIdx].shortName}</span>
+            </div>
+          </motion.div>
         </div>
       </div>
     </div>

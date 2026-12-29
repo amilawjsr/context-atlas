@@ -1,190 +1,178 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertTriangle,
-  Bot,
   CheckCircle2,
   Play,
   RotateCcw,
-  ShieldAlert,
   StepForward,
-  Terminal,
   XCircle,
 } from 'lucide-react';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { StudioPageHeader } from '../ui/StudioPageHeader';
 
 type ScenarioId = 'audit' | 'codebase' | 'policy';
-type ArchitectureId = 'static' | 'crag' | 'agentic';
+type ArchId = 'static' | 'crag' | 'agentic';
+type ActiveToolNode = 'planner' | 'vector' | 'grader' | 'grep' | 'reader' | 'verifier';
 
 interface TraceStep {
-  actor: 'Router' | 'Vector DB' | 'SLM Grader' | 'Agent' | 'Tool' | 'Verifier' | 'LLM';
+  node: ActiveToolNode;
+  actor: string;
   action: string;
-  detail: string;
+  result: string;
   status: 'ok' | 'warn' | 'fail' | 'pivot';
-  latencyMs: number;
+  ms: number;
 }
 
-interface ScenarioRun {
+interface RunData {
   outcome: 'success' | 'partial' | 'fail';
-  totalLatency: string;
-  tokenCost: string;
-  finalVerdict: string;
+  latency: string;
+  cost: string;
+  verdict: string;
   steps: TraceStep[];
 }
 
-interface Scenario {
-  id: ScenarioId;
-  title: string;
-  query: string;
-  whyHard: string;
-  runs: Record<ArchitectureId, ScenarioRun>;
-}
+const SCENARIOS: Record<ScenarioId, { label: string; query: string; runs: Record<ArchId, RunData> }> = {
+  audit: {
+    label: 'Vendor Audit',
+    query: 'Did any vendor acquired in 2025 break our SOC-2 encryption SLA?',
+    runs: {
+      static: {
+        outcome: 'fail',
+        latency: '0.9s',
+        cost: '1x',
+        verdict: 'Misses Kestrel Labs completely. Top-5 vector search pulled generic SOC-2 templates.',
+        steps: [
+          { node: 'vector', actor: 'Vector DB', action: 'Single Top-5 Cosine Search', result: 'Pulled 4 generic SOC-2 policies and 1 press release.', status: 'warn', ms: 42 },
+          { node: 'verifier', actor: 'LLM', action: 'One-Shot Synthesis', result: 'Hallucinates "No breaches found".', status: 'fail', ms: 840 },
+        ],
+      },
+      crag: {
+        outcome: 'partial',
+        latency: '2.4s',
+        cost: '2.8x',
+        verdict: 'Catches bad initial hits and finds Kestrel Labs, yet stops before checking second subsidiary.',
+        steps: [
+          { node: 'vector', actor: 'Hybrid DB', action: 'Initial Search', result: 'Low relevance chunks returned.', status: 'warn', ms: 55 },
+          { node: 'grader', actor: 'CRAG Grader', action: 'Grade 0.41 (AMBIGUOUS)', result: 'Triggers query rewrite for 2025 acquisitions.', status: 'pivot', ms: 140 },
+          { node: 'vector', actor: 'Hybrid DB', action: 'Rewritten Search', result: 'Finds Kestrel Labs memo and partial log.', status: 'ok', ms: 65 },
+          { node: 'verifier', actor: 'LLM', action: 'Synthesize', result: 'Reports Kestrel Labs, misses subsidiary VektorIO.', status: 'warn', ms: 980 },
+        ],
+      },
+      agentic: {
+        outcome: 'success',
+        latency: '5.8s',
+        cost: '9.4x',
+        verdict: 'Resolves both 2025 acquisitions, reads full incident IR-884, and cites exact TLS downgrade.',
+        steps: [
+          { node: 'planner', actor: 'Agent Brain', action: 'Decompose into 2 hops', result: 'Hop 1: List 2025 acquisitions. Hop 2: Audit each vendor.', status: 'ok', ms: 620 },
+          { node: 'vector', actor: 'Metadata Tool', action: 'filter(year=2025, acquisition)', result: 'Found [Kestrel Labs, VektorIO].', status: 'ok', ms: 85 },
+          { node: 'grep', actor: 'Hybrid Tool', action: 'search(Kestrel OR VektorIO SLA)', result: 'Hit Incident #IR-884 (AES-128 fallback).', status: 'ok', ms: 110 },
+          { node: 'reader', actor: 'Doc Reader', action: 'read_full(IR-884)', result: 'Confirms 14h TLS 1.1 downgrade on Nov 12.', status: 'ok', ms: 90 },
+          { node: 'verifier', actor: 'Verifier', action: 'Verify Grounding', result: 'All claims verified with exact doc IDs.', status: 'ok', ms: 950 },
+        ],
+      },
+    },
+  },
+  codebase: {
+    label: 'Codebase Bug',
+    query: 'Why does checkout retry forever when Redis returns READONLY?',
+    runs: {
+      static: {
+        outcome: 'fail',
+        latency: '0.8s',
+        cost: '1x',
+        verdict: 'Matches a stale Redis README instead of the actual retry loop across 2 TypeScript files.',
+        steps: [
+          { node: 'vector', actor: 'Vector DB', action: 'Code Chunk Search', result: 'Returned stale docs/redis.md and mocks.', status: 'fail', ms: 38 },
+          { node: 'verifier', actor: 'LLM', action: 'Guess Cause', result: 'Suggests socket timeout fix, misses infinite loop.', status: 'fail', ms: 790 },
+        ],
+      },
+      crag: {
+        outcome: 'partial',
+        latency: '2.1s',
+        cost: '2.5x',
+        verdict: 'Filters out Markdown docs and finds backoff.ts, yet misses upstream error classifier.',
+        steps: [
+          { node: 'vector', actor: 'Hybrid DB', action: 'Initial Search', result: 'Pulled docs/redis.md.', status: 'warn', ms: 45 },
+          { node: 'grader', actor: 'CRAG Grader', action: 'Reject Docs, Filter .ts', result: 'Re-queries TypeScript files only.', status: 'pivot', ms: 120 },
+          { node: 'vector', actor: 'Hybrid DB', action: 'Filtered Code Search', result: 'Truncated 40-line chunk of backoff.ts.', status: 'warn', ms: 52 },
+          { node: 'verifier', actor: 'LLM', action: 'Partial Diagnosis', result: 'Misses classifyRedisError() bug 2 files up.', status: 'warn', ms: 910 },
+        ],
+      },
+      agentic: {
+        outcome: 'success',
+        latency: '4.6s',
+        cost: '7.2x',
+        verdict: 'Zero vector DB needed. ripgrep + exact file reads trace READONLY straight into unbounded while loop.',
+        steps: [
+          { node: 'grep', actor: 'ripgrep', action: 'rg("READONLY", src/)', result: 'Exact hit at src/cache/redisErrors.ts:44.', status: 'ok', ms: 28 },
+          { node: 'reader', actor: 'File Read', action: 'read(redisErrors.ts, 35..75)', result: 'READONLY wrongly mapped to TRANSIENT.', status: 'ok', ms: 15 },
+          { node: 'grep', actor: 'ripgrep', action: 'rg("TRANSIENT", src/checkout)', result: 'Traces caller to retryLoop.ts:112.', status: 'ok', ms: 30 },
+          { node: 'reader', actor: 'File Read', action: 'read(retryLoop.ts, 98..140)', result: 'while(TRANSIENT) has zero maxRetries cap.', status: 'ok', ms: 18 },
+          { node: 'verifier', actor: 'LLM Patch', action: 'Emit Exact Fix', result: 'Pinpoints both files with line citations.', status: 'ok', ms: 880 },
+        ],
+      },
+    },
+  },
+  policy: {
+    label: 'Policy Conflict',
+    query: 'Can EU contractors use personal laptops for staging DB access?',
+    runs: {
+      static: {
+        outcome: 'fail',
+        latency: '0.9s',
+        cost: '1x',
+        verdict: 'Outdated 2023 Handbook scores 0.91 cosine and overrides the terse 2026 BYOD revocation.',
+        steps: [
+          { node: 'vector', actor: 'Vector DB', action: 'Dense Top-5', result: 'Rank #1: 2023 Handbook ("laptops allowed").', status: 'fail', ms: 40 },
+          { node: 'verifier', actor: 'LLM', action: 'Generate', result: 'Answers YES, violating 2026 security rule.', status: 'fail', ms: 820 },
+        ],
+      },
+      crag: {
+        outcome: 'partial',
+        latency: '2.6s',
+        cost: '3.1x',
+        verdict: 'Flags 2023 staleness and pulls 2026 Security Addendum.',
+        steps: [
+          { node: 'vector', actor: 'Hybrid DB', action: 'Initial Search', result: 'Returns 2023 Handbook at #1.', status: 'warn', ms: 50 },
+          { node: 'grader', actor: 'CRAG Grader', action: 'Staleness Alert (2023)', result: 'Triggers temporal search year >= 2025.', status: 'pivot', ms: 160 },
+          { node: 'vector', actor: 'Hybrid DB', action: 'Filtered Date Search', result: 'Finds 2026-04 BYOD revocation addendum.', status: 'ok', ms: 55 },
+          { node: 'verifier', actor: 'LLM', action: 'Reconcile', result: 'Cites 2026 update overriding 2023 text.', status: 'ok', ms: 960 },
+        ],
+      },
+      agentic: {
+        outcome: 'success',
+        latency: '4.9s',
+        cost: '8.1x',
+        verdict: 'Expands "personal laptop" to "unmanaged BYOD", detects contradiction, verifies superseding date.',
+        steps: [
+          { node: 'planner', actor: 'Agent Brain', action: 'Expand Synonyms', result: 'Adds "BYOD" and "unmanaged device" terms.', status: 'ok', ms: 510 },
+          { node: 'vector', actor: 'Hybrid Tool', action: 'search(BYOD staging, date_desc)', result: 'Pulls 2023 Handbook + 2026-04 Addendum.', status: 'ok', ms: 80 },
+          { node: 'reader', actor: 'Doc Reader', action: 'Check Supersedes Header', result: 'Confirms 2026-04 §2.1 revokes 2023 §6.4.', status: 'pivot', ms: 640 },
+          { node: 'verifier', actor: 'Verifier', action: 'Temporal Verification', result: 'Outputs definitive NO with superseding clause.', status: 'ok', ms: 890 },
+        ],
+      },
+    },
+  },
+};
 
-const SCENARIOS: Scenario[] = [
-  {
-    id: 'audit',
-    title: 'Multi-Hop Vendor Risk Audit',
-    query: '“Did any vendor acquired in 2025 break our SOC-2 encryption SLA?”',
-    whyHard: 'Requires finding 2025 acquisitions FIRST, then looking up each vendor’s SLA audit report.',
-    runs: {
-      static: {
-        outcome: 'fail',
-        totalLatency: '0.9s',
-        tokenCost: '1.0x',
-        finalVerdict:
-          'HALLUCINATED / INCOMPLETE: Top-5 vector search pulled generic SOC-2 templates because no single chunk mentions both "2025 acquisition" and "encryption breach".',
-        steps: [
-          { actor: 'Vector DB', action: 'Single Dense Top-5 Search', detail: 'Returned 4 generic SOC-2 policy docs + 1 Q1 acquisition press release.', status: 'warn', latencyMs: 42 },
-          { actor: 'LLM', action: 'Generate Answer', detail: 'Confidently states "No evidence of SLA breach found" — misses Kestrel Labs completely!', status: 'fail', latencyMs: 840 },
-        ],
-      },
-      crag: {
-        outcome: 'partial',
-        totalLatency: '2.4s',
-        tokenCost: '2.8x',
-        finalVerdict:
-          'PARTIAL RECOVERY: CRAG grader catches low relevance and rewrites the query, surfacing Kestrel Labs, but single retry misses the second subsidiary.',
-        steps: [
-          { actor: 'Vector DB', action: 'Initial Hybrid Search', detail: 'Top-5 chunks lack specific vendor incident data.', status: 'warn', latencyMs: 55 },
-          { actor: 'SLM Grader', action: 'CRAG Relevance Grade -> AMBIGUOUS', detail: 'Score 0.41 < 0.70 threshold. Triggers query rewrite + external/broad fallback.', status: 'pivot', latencyMs: 140 },
-          { actor: 'Vector DB', action: 'Rewritten Search ("2025 acquired vendors")', detail: 'Finds Kestrel Labs acquisition memo + partial audit excerpt.', status: 'ok', latencyMs: 65 },
-          { actor: 'LLM', action: 'Synthesize', detail: 'Identifies Kestrel Labs breach, but stops before checking subsidiary "VektorIO".', status: 'warn', latencyMs: 980 },
-        ],
-      },
-      agentic: {
-        outcome: 'success',
-        totalLatency: '5.8s',
-        tokenCost: '9.4x',
-        finalVerdict:
-          'GROUNDED & COMPLETE: Iteratively resolved 2025 acquisitions -> looped over each vendor -> read exact incident logs -> verified citations.',
-        steps: [
-          { actor: 'Agent', action: 'Plan & Decompose', detail: 'Step 1: List all 2025 vendor acquisitions. Step 2: Query SOC-2 incidents per vendor.', status: 'ok', latencyMs: 620 },
-          { actor: 'Tool', action: 'sql_or_metadata_filter(year=2025, type="acquisition")', detail: 'Found 2 entities: [Kestrel Labs, VektorIO].', status: 'ok', latencyMs: 85 },
-          { actor: 'Tool', action: 'hybrid_search("Kestrel Labs OR VektorIO encryption SLA")', detail: 'Hit Incident #IR-884 (Kestrel AES-128 fallback) & Clean Audit (VektorIO).', status: 'ok', latencyMs: 110 },
-          { actor: 'Tool', action: 'read_full_document(doc_id="IR-884")', detail: 'Confirms 14-hour TLS 1.1 downgrade on Nov 12, violating SOC-2 §4.3.', status: 'ok', latencyMs: 90 },
-          { actor: 'Verifier', action: 'Claim-to-Evidence Check', detail: 'All claims grounded with exact doc IDs & dates. Emit final answer.', status: 'ok', latencyMs: 950 },
-        ],
-      },
-    },
-  },
-  {
-    id: 'codebase',
-    title: 'Production Timeout Bug in Codebase',
-    query: '“Why does checkout retry forever when Redis returns READONLY?”',
-    whyHard: 'Vector chunks split call stacks across 4 files; exact symbol references & import chains matter more than fuzzy cosine similarity.',
-    runs: {
-      static: {
-        outcome: 'fail',
-        totalLatency: '0.8s',
-        tokenCost: '1.0x',
-        finalVerdict:
-          'WRONG FILE: Vector embeddings matched a stale README mentioning Redis failover instead of the actual retry decorator in `payment/backoff.ts`.',
-        steps: [
-          { actor: 'Vector DB', action: 'Code Chunk Cosine Search', detail: 'Returned stale docs/redis.md + unrelated unit test mocks.', status: 'fail', latencyMs: 38 },
-          { actor: 'LLM', action: 'Guess Root Cause', detail: 'Suggests increasing Redis socket timeout — completely misses the infinite retry bug.', status: 'fail', latencyMs: 790 },
-        ],
-      },
-      crag: {
-        outcome: 'partial',
-        totalLatency: '2.1s',
-        tokenCost: '2.5x',
-        finalVerdict:
-          'FINDS SYMPTOM, MISSES CALLER: Grader rejects README and pulls `backoff.ts`, but cannot trace which error class catches `READONLY` two files upstream.',
-        steps: [
-          { actor: 'Vector DB', action: 'Initial Search', detail: 'Pulled docs/redis.md (low code relevance).', status: 'warn', latencyMs: 45 },
-          { actor: 'SLM Grader', action: 'Grade -> INCORRECT (Filter Out Docs)', detail: 'Re-queries with filter ext=.ts for retry logic.', status: 'pivot', latencyMs: 120 },
-          { actor: 'Vector DB', action: 'Filtered Code Search', detail: 'Returns 40-line chunk of `backoff.ts`, truncated before error classifier.', status: 'warn', latencyMs: 52 },
-          { actor: 'LLM', action: 'Partial Diagnosis', detail: 'Spots missing maxRetries cap, misses upstream `isTransientError()` bug.', status: 'warn', latencyMs: 910 },
-        ],
-      },
-      agentic: {
-        outcome: 'success',
-        totalLatency: '4.6s',
-        tokenCost: '7.2x',
-        finalVerdict:
-          'EXACT ROOT CAUSE (ZERO VECTOR DB): Agent used ripgrep + AST symbol jump + direct file reads to trace `READONLY` -> `isTransientError()` -> unbounded loop.',
-        steps: [
-          { actor: 'Tool', action: 'ripgrep("READONLY", path="src/")', detail: 'Exact hit at src/cache/redisErrors.ts:44 inside `classifyRedisError()`.', status: 'ok', latencyMs: 28 },
-          { actor: 'Tool', action: 'read_lines("src/cache/redisErrors.ts", 35..75)', detail: 'Sees READONLY mapped to `ErrorKind.TRANSIENT` (bug!).', status: 'ok', latencyMs: 15 },
-          { actor: 'Tool', action: 'ripgrep("ErrorKind.TRANSIENT", path="src/checkout")', detail: 'Traces caller to `src/checkout/retryLoop.ts:112`.', status: 'ok', latencyMs: 30 },
-          { actor: 'Tool', action: 'read_lines("src/checkout/retryLoop.ts", 98..140)', detail: 'Confirms `while (err.kind === TRANSIENT)` has no max-attempt exit!', status: 'ok', latencyMs: 18 },
-          { actor: 'LLM', action: 'Grounded Patch & Line Citations', detail: 'Pinpoints both exact lines and proposes bounded exponential backoff.', status: 'ok', latencyMs: 880 },
-        ],
-      },
-    },
-  },
-  {
-    id: 'policy',
-    title: 'Conflicting Policy Amendment',
-    query: '“Can EU contractors use personal laptops for staging DB access?”',
-    whyHard: '2023 Handbook says YES (high lexical match); a terse 2026 Security Addendum revoked it without repeating "personal laptops".',
-    runs: {
-      static: {
-        outcome: 'fail',
-        totalLatency: '0.9s',
-        tokenCost: '1.0x',
-        finalVerdict:
-          'DANGEROUSLY OUTDATED: 2023 Handbook scored 0.91 cosine similarity and dominated Top-3; terse 2026 BYOD revocation ranked #19 and was dropped.',
-        steps: [
-          { actor: 'Vector DB', action: 'Dense Top-5 Search', detail: 'Rank #1: 2023 Contractor Handbook ("personal laptops permitted for staging").', status: 'fail', latencyMs: 40 },
-          { actor: 'LLM', action: 'Generate Answer', detail: 'Answers "Yes, EU contractors may use personal laptops" — violates 2026 security mandate!', status: 'fail', latencyMs: 820 },
-        ],
-      },
-      crag: {
-        outcome: 'partial',
-        totalLatency: '2.6s',
-        tokenCost: '3.1x',
-        finalVerdict:
-          'FLAGS CONFLICT: Grader notices document date is 2023 and runs a fresh temporal check, surfacing the 2026 BYOD addendum.',
-        steps: [
-          { actor: 'Vector DB', action: 'Hybrid Search', detail: 'Returns 2023 Handbook at Rank #1.', status: 'warn', latencyMs: 50 },
-          { actor: 'SLM Grader', action: 'Staleness Check -> AMBIGUOUS', detail: 'Detected 3-year-old policy! Triggers date>=2025 query.', status: 'pivot', latencyMs: 160 },
-          { actor: 'Vector DB', action: 'Temporal Filtered Search (year>=2025)', detail: 'Surfaces 2026-04 Security Addendum banning unmanaged BYOD on staging.', status: 'ok', latencyMs: 55 },
-          { actor: 'LLM', action: 'Reconcile & Answer', detail: 'Correctly cites 2026 revocation superseding the 2023 handbook.', status: 'ok', latencyMs: 960 },
-        ],
-      },
-      agentic: {
-        outcome: 'success',
-        totalLatency: '4.9s',
-        tokenCost: '8.1x',
-        finalVerdict:
-          'AUDIT-GRADE RECONCILIATION: Explicitly searches for superseding amendments, detects terminology shift ("personal laptops" -> "unmanaged BYOD"), and cites precedence.',
-        steps: [
-          { actor: 'Agent', action: 'Initial Search + Synonym Expansion', detail: 'Searches both "personal laptop" AND security synonym "BYOD / unmanaged device".', status: 'ok', latencyMs: 510 },
-          { actor: 'Tool', action: 'hybrid_search("BYOD staging DB EU contractor", sort="date_desc")', detail: 'Pulls both 2023 Handbook AND 2026-04 Security Addendum §2.1.', status: 'ok', latencyMs: 80 },
-          { actor: 'Agent', action: 'Detect Contradiction -> Check Supersedes Metadata', detail: 'Reads header of 2026-04 Addendum confirming it overrides 2023 §6.4.', status: 'pivot', latencyMs: 640 },
-          { actor: 'Verifier', action: 'Temporal Authority Verification', detail: 'Outputs definitive NO with superseding clause + effective date.', status: 'ok', latencyMs: 890 },
-        ],
-      },
-    },
-  },
+const TOOL_NODES: { id: ActiveToolNode; label: string; x: number; y: number }[] = [
+  { id: 'planner', label: 'Agent Plan', x: 96, y: 80 },
+  { id: 'vector', label: 'Vector / DB', x: 280, y: 60 },
+  { id: 'grader', label: 'CRAG Grade', x: 464, y: 80 },
+  { id: 'grep', label: 'Grep / Tool', x: 148, y: 215 },
+  { id: 'reader', label: 'Full Reader', x: 320, y: 225 },
+  { id: 'verifier', label: 'Synthesize', x: 492, y: 215 },
 ];
 
 export const AgenticSearchLab: React.FC = () => {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('audit');
-  const [archId, setArchId] = useState<ArchitectureId>('agentic');
+  const [archId, setArchId] = useState<ArchId>('agentic');
   const [visibleSteps, setVisibleSteps] = useState<number>(5);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  const scenario = SCENARIOS.find((s) => s.id === scenarioId)!;
+  const scenario = SCENARIOS[scenarioId];
   const run = scenario.runs[archId];
 
   useEffect(() => {
@@ -198,176 +186,215 @@ export const AgenticSearchLab: React.FC = () => {
       setIsPlaying(false);
       return;
     }
-    const timer = window.setTimeout(() => {
-      setVisibleSteps((v) => v + 1);
-    }, 850);
+    const timer = window.setTimeout(() => setVisibleSteps((v) => v + 1), 850);
     return () => window.clearTimeout(timer);
   }, [isPlaying, visibleSteps, run.steps.length]);
 
-  const startReplay = () => {
-    setVisibleSteps(1);
-    setIsPlaying(true);
-  };
+  const activeSteps = run.steps.slice(0, visibleSteps);
+  const currentStep = activeSteps[activeSteps.length - 1];
 
   return (
-    <div className="space-y-6">
-      {/* Scenario Selector */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {SCENARIOS.map((sc) => {
-          const active = sc.id === scenarioId;
-          return (
-            <button
-              key={sc.id}
-              onClick={() => setScenarioId(sc.id)}
-              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                active
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-md'
-                  : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-blue-500/60'
-              }`}
-            >
-              <div className="text-base font-extrabold">{sc.title}</div>
-              <div
-                className={`text-sm mt-1 line-clamp-2 ${
-                  active ? 'text-blue-100' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {sc.query}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+    <div className="space-y-5">
+      <StudioPageHeader
+        stepBadge="Studio 06"
+        title="Agentic Search & Iterative Self-Correction"
+        oneLiner="Watch the live control graph execute real queries across Static RAG, CRAG, and Agentic tool loops."
+        accent="emerald"
+        rightSlot={
+          <SegmentedControl
+            layoutId="agent-scenario"
+            value={scenarioId}
+            onChange={setScenarioId}
+            accent="emerald"
+            size="sm"
+            options={[
+              { id: 'audit', label: 'Vendor Audit' },
+              { id: 'codebase', label: 'Codebase Bug' },
+              { id: 'policy', label: 'Policy Conflict' },
+            ]}
+          />
+        }
+      />
 
-      {/* Main Execution Simulator */}
-      <div className="atlas-card overflow-hidden">
-        {/* Controls Header */}
-        <div className="p-5 border-b border-[var(--border-color)] bg-[var(--bg-subtle)]/60 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: 'static', label: '1. Static One-Shot RAG' },
-              { id: 'crag', label: '2. CRAG / Self-Corrective' },
-              { id: 'agentic', label: '3. Agentic Search Loop' },
-            ].map((arch) => (
-              <button
-                key={arch.id}
-                onClick={() => setArchId(arch.id as ArchitectureId)}
-                className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
-                  archId === arch.id
-                    ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
-                    : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-violet-500'
-                }`}
-              >
-                {arch.label}
-              </button>
-            ))}
-          </div>
+      <div className="studio-card overflow-hidden">
+        {/* Architecture & Replay Controls */}
+        <div className="px-5 py-3.5 border-b border-[var(--border-color)] bg-[var(--bg-subtle)]/55 flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl
+            layoutId="agent-arch"
+            value={archId}
+            onChange={setArchId}
+            accent="violet"
+            size="sm"
+            options={[
+              { id: 'static', label: 'Static RAG', badge: '1x' },
+              { id: 'crag', label: 'CRAG', badge: '2.8x' },
+              { id: 'agentic', label: 'Agentic Loop', badge: '8x' },
+            ]}
+          />
 
           <div className="flex items-center gap-2">
             <button
-              onClick={startReplay}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+              type="button"
+              onClick={() => {
+                setVisibleSteps(1);
+                setIsPlaying(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
             >
-              <Play className="w-4 h-4" /> Replay Trace
+              <Play className="w-3.5 h-3.5 fill-current" /> Replay
             </button>
             <button
+              type="button"
               onClick={() => {
                 setIsPlaying(false);
                 setVisibleSteps((v) => (v < run.steps.length ? v + 1 : 1));
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[var(--bg-card)] border border-[var(--border-color)] cursor-pointer"
             >
-              <StepForward className="w-4 h-4" /> Step
+              <StepForward className="w-3.5 h-3.5" /> Step
             </button>
             <button
+              type="button"
               onClick={() => {
                 setIsPlaying(false);
                 setVisibleSteps(run.steps.length);
               }}
-              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] cursor-pointer"
-              title="Show all steps"
+              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] cursor-pointer"
+              aria-label="Show full trace"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Query Context Strip */}
-        <div className="px-5 py-3.5 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-mono font-bold uppercase text-[var(--accent-blue)] mr-2">
-              USER QUERY:
-            </span>
-            <span className="text-base font-bold text-[var(--text-primary)]">{scenario.query}</span>
-            <div className="text-sm text-[var(--text-muted)] mt-0.5">
-              Why naive retrieval fails: {scenario.whyHard}
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Animated Control Flow Graph (6 cols) */}
+          <div className="lg:col-span-6 p-4 sm:p-5 studio-canvas border-b lg:border-b-0 lg:border-r border-[var(--border-color)] flex flex-col justify-between gap-4">
+            <div className="px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-sm font-bold text-[var(--text-primary)]">
+              <span className="font-mono text-xs text-[var(--accent-blue)] mr-2">QUERY</span>
+              {scenario.query}
             </div>
-          </div>
 
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="text-right">
-              <div className="text-[11px] font-mono uppercase text-[var(--text-muted)]">Total Latency</div>
-              <div className="text-lg font-extrabold font-mono text-[var(--text-primary)]">{run.totalLatency}</div>
-            </div>
-            <div className="h-8 w-px bg-[var(--border-color)]" />
-            <div className="text-right">
-              <div className="text-[11px] font-mono uppercase text-[var(--text-muted)]">Token Spend</div>
-              <div className="text-lg font-extrabold font-mono text-amber-600 dark:text-amber-400">
-                {run.tokenCost}
+            <svg viewBox="0 0 580 290" className="w-full h-auto select-none">
+              {/* Dynamic Animated Edges Connecting Executed Steps */}
+              {activeSteps.slice(0, -1).map((step, i) => {
+                const from = TOOL_NODES.find((n) => n.id === step.node)!;
+                const to = TOOL_NODES.find((n) => n.id === activeSteps[i + 1].node)!;
+                const isLatest = i === activeSteps.length - 2;
+                return (
+                  <line
+                    key={`e-${i}`}
+                    x1={from.x}
+                    y1={from.y}
+                    x2={to.x}
+                    y2={to.y}
+                    stroke={isLatest ? '#059669' : '#6366f1'}
+                    strokeWidth={isLatest ? 4 : 2.5}
+                    className="animate-dash-flow"
+                  />
+                );
+              })}
+
+              {/* 6 Interactive Tool Nodes */}
+              {TOOL_NODES.map((node) => {
+                const visited = activeSteps.some((s) => s.node === node.id);
+                const isCurrent = currentStep?.node === node.id;
+                const stroke = isCurrent
+                  ? '#059669'
+                  : visited
+                  ? '#6366f1'
+                  : 'var(--border-strong)';
+
+                return (
+                  <g key={node.id} opacity={visited ? 1 : 0.42}>
+                    {isCurrent && (
+                      <circle
+                        cx={node.x}
+                        cy={node.y}
+                        r="42"
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="3"
+                        className="animate-pulse-ring"
+                      />
+                    )}
+                    <rect
+                      x={node.x - 56}
+                      y={node.y - 24}
+                      width="112"
+                      height="48"
+                      rx="14"
+                      fill="var(--bg-card)"
+                      stroke={stroke}
+                      strokeWidth={isCurrent ? 3 : 2}
+                    />
+                    <text
+                      x={node.x}
+                      y={node.y + 4}
+                      textAnchor="middle"
+                      fill="var(--text-primary)"
+                      fontSize="12"
+                      fontWeight="800"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Latency / Cost / Risk Micro Strip */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+                <div className="font-mono text-base font-extrabold">{run.latency}</div>
+                <div className="text-[11px] text-[var(--text-muted)]">Latency</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+                <div className="font-mono text-base font-extrabold text-amber-600 dark:text-amber-400">
+                  {run.cost}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">Token Spend</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+                <div className="font-mono text-base font-extrabold text-violet-600 dark:text-violet-400">
+                  {run.steps.length} hops
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">Tool Calls</div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Animated Execution Trace Flow */}
-        <div className="p-5 sm:p-6 blueprint-grid">
-          <div className="space-y-3 max-w-4xl mx-auto">
-            {run.steps.slice(0, visibleSteps).map((step, idx) => {
-              const badgeColor =
-                step.status === 'ok'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : step.status === 'pivot'
-                  ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30'
-                  : step.status === 'warn'
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
-
-              return (
-                <div key={idx} className="relative">
-                  {idx > 0 && (
-                    <div className="ml-6 h-3 w-0.5 bg-[var(--border-strong)] -mt-3 mb-0" />
-                  )}
-                  <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-start gap-3.5">
-                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-strong)] flex items-center justify-center font-mono text-xs font-extrabold text-[var(--text-primary)] shrink-0 mt-0.5">
-                        {idx + 1}
-                      </div>
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold border ${badgeColor}`}>
-                            {step.actor}
-                          </span>
-                          <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
-                            {step.action}
-                          </span>
-                        </div>
-                        <p className="text-sm sm:text-[15.5px] text-[var(--text-secondary)]">
-                          {step.detail}
-                        </p>
-                      </div>
+          {/* Right Compact Step Trace + Verdict (6 cols) */}
+          <div className="lg:col-span-6 p-4 sm:p-5 bg-[var(--bg-card)] flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              {activeSteps.map((st, idx) => (
+                <motion.div
+                  key={`${archId}-${idx}`}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="p-3 rounded-xl bg-[var(--bg-subtle)]/65 border border-[var(--border-color)] flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--accent-blue)]">
+                        {idx + 1}. {st.actor}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                        {st.action}
+                      </span>
                     </div>
-
-                    <span className="font-mono text-xs font-semibold text-[var(--text-muted)] shrink-0 self-end sm:self-center">
-                      +{step.latencyMs}ms
-                    </span>
+                    <div className="text-sm text-[var(--text-secondary)] mt-1">{st.result}</div>
                   </div>
-                </div>
-              );
-            })}
+                  <span className="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
+                    +{st.ms}ms
+                  </span>
+                </motion.div>
+              ))}
+            </div>
 
-            {/* Final Verdict Banner */}
             {visibleSteps >= run.steps.length && (
               <div
-                className={`mt-4 p-4 sm:p-5 rounded-xl border-2 flex items-start gap-3.5 ${
+                className={`p-4 rounded-2xl border-2 flex items-start gap-3 ${
                   run.outcome === 'success'
                     ? 'bg-emerald-500/10 border-emerald-500/40'
                     : run.outcome === 'partial'
@@ -376,62 +403,19 @@ export const AgenticSearchLab: React.FC = () => {
                 }`}
               >
                 {run.outcome === 'success' ? (
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                 ) : run.outcome === 'partial' ? (
-                  <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                 ) : (
-                  <XCircle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
                 )}
-                <div>
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Execution Outcome
-                  </div>
-                  <p className="text-base font-bold text-[var(--text-primary)] mt-0.5">
-                    {run.finalVerdict}
-                  </p>
-                </div>
+                <p className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                  {run.verdict}
+                </p>
               </div>
             )}
           </div>
         </div>
-      </div>
-
-      {/* Where Agentic Search Breaks (Honest Engineering Tradeoffs) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          {
-            icon: Bot,
-            color: 'text-amber-500',
-            title: 'Loop Thrashing & Cost Spikes',
-            body: 'Without strict step caps & circuit breakers, an agent searching for a non-existent fact can burn 15 turns and $0.80+ per query.',
-          },
-          {
-            icon: Terminal,
-            color: 'text-blue-500',
-            title: 'Unpredictable p99 Latency',
-            body: 'Static RAG finishes in ~1s reliably; Agentic loops swing wildly from 2s to 40s—unacceptable for live autocomplete or high-QPS search.',
-          },
-          {
-            icon: ShieldAlert,
-            color: 'text-rose-500',
-            title: 'Indirect Prompt Injection',
-            body: 'An attacker hiding instructions inside an indexed PDF or web page can hijack an autonomous agent’s subsequent tool calls!',
-          },
-          {
-            icon: AlertTriangle,
-            color: 'text-violet-500',
-            title: 'Compounding Tool Errors',
-            body: 'If Step 2 returns a subtly wrong entity ID, every subsequent reasoning hop builds confidently on a poisoned premise.',
-          },
-        ].map((item) => (
-          <div key={item.title} className="atlas-card p-4 sm:p-5">
-            <item.icon className={`w-5 h-5 ${item.color} mb-2`} />
-            <h4 className="text-base font-extrabold text-[var(--text-primary)] mb-1">
-              {item.title}
-            </h4>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{item.body}</p>
-          </div>
-        ))}
       </div>
     </div>
   );
