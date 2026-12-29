@@ -1,25 +1,24 @@
 # Context Atlas
 
-**An interactive, first-principles visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
+**An interactive, page-by-page visual learning studio for RAG, GraphRAG, Agentic Search, and Context Engineering.**
 
 Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.github.io/context-atlas/)**
 
 ---
 
-## What's Inside (10 Interactive Visual Labs)
+## Interactive Studios (Click-Through Flow, Zero Endless Scroll)
 
-1. **7-Stage RAG Pipeline & Compounding Failure Cascade** — Manipulate per-stage reliability sliders and watch multiplicative signal decay ($P = \prod p_i$), noise injection, and Barnett et al.'s 7 failure points in real time.
-2. **Chunking & Parsing Lab** — Live document splitter comparing Fixed, Recursive, Semantic (cosine drop-off), Parent-Child, Contextual Retrieval (Anthropic), and Late Chunking (Jina) on real prose + pronouns + Markdown tables.
-3. **Embedding Latent Space, Anisotropy & Domain Shift** — Interactive HTML5 Canvas visualizing isotropic ideals vs. real anisotropic cones, out-of-domain drift, Dense vs. BM25 vs. Hybrid RRF vs. ColBERT MaxSim, and ANN/quantization RAM/recall tradeoffs.
-4. **GraphRAG Deep Dive & Brutal Failure Modes** — Compare Flat Vector RAG, Microsoft GraphRAG (Leiden), HippoRAG 2 (Dual-Node PPR), and LightRAG—and inject Entity Resolution splits, Supernode $O(d^2)$ explosions, Text-to-Cypher schema drift, and Graph DB scaling limits.
-5. **Context Windows, Lost in the Middle & Context Rot** — Interactive attention recall simulator modeled on Liu et al. (2023), NVIDIA RULER (2024), and Chroma Context Rot (2025).
-6. **Agentic Search & Self-Corrective RAG Simulator** — Step-by-step replay of Static RAG vs. CRAG vs. Agentic Search (A-RAG / Grep + AST + Hybrid) on real multi-hop, codebase, and policy-conflict queries.
-7. **Complete 23-Technique RAG Taxonomy Map** — Filterable scatter constellation of 23 RAG techniques across 6 families with execution flows, costs, latency, fatal flaws, and papers.
-8. **SLMs in the RAG Stack & 6 Hardest Production Dependencies** — Interactive SLM vs. Mid vs. Frontier pipeline budgeter plus deep architectural blueprints for Document ACLs, CDC freshness & HNSW tombstones, dirty multimodal PDFs, p99 latency waterfalls, eval drift, and indirect prompt injection.
-9. **Honest Capabilities Matrix & Architecture Decision Engine** — Clear CAN / FRAGILE / CANNOT boundaries plus an interactive stack recommender.
-10. **Landmark Research Paper Atlas (2020–2026)** — Filterable literature guide linking straight to primary papers and technical reports.
-
----
+- **00 Big Picture Map:** Living interactive system canvas showing Naive RAG, Hybrid + GraphRAG, and Agentic Search side by side. Click any zone to launch its studio.
+- **01 Failure Cascade:** Interactive 7-stage pipeline with animated signal pipes and live multiplicative reliability survival curves.
+- **02 Chunking Studio:** Visual document slicer comparing Fixed, Recursive, Semantic, Parent-Child, Contextual Retrieval, and Late Chunking.
+- **03 Latent Space & ANN:** Animated HTML5 Canvas showing isotropic ideals vs anisotropic cones, domain shift, Hybrid RRF, ColBERT MaxSim, and vector quantization.
+- **04 GraphRAG & Limits:** Interactive Knowledge Graph comparing Flat Vector, Microsoft GraphRAG, HippoRAG 2 (PPR), and LightRAG with a live Fault Switchboard (Entity Split, Supernode Explosion, Cypher Drift, Graph DB Limits).
+- **05 Context Rot Lab:** Interactive token ribbon heatmap, Lost in the Middle U-curve, RULER effective window collapse, and KV-cache physics.
+- **06 Agentic Search Studio:** Animated live control flow graph stepping through Static RAG, CRAG, and Agentic loops on real production scenarios.
+- **07 Complete 23-Technique Taxonomy:** Filterable interactive constellation map across 6 architectural families.
+- **08 SLMs & Hard Systems:** Live SLM vs Frontier model router plus visual blueprints for ACLs, CDC freshness, dirty PDFs, p99 waterfalls, eval drift, and prompt injection.
+- **09 Capabilities & Stack Builder:** Interactive architecture recommender and honest CAN / FRAGILE / CANNOT matrix.
+- **10 Research Paper Atlas:** Filterable deck of 16 landmark papers (2020 to 2026).
 
 ## Local Development
 
@@ -32,12 +31,11 @@ Build for production:
 
 ```bash
 npm run build
-npm run preview
 ```
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding new papers, techniques, or interactive visual labs via Pull Request.
+Pull requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to add new papers, techniques, or visual labs.
 
 ## License
 

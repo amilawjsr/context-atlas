@@ -1,268 +1,153 @@
 import React, { useMemo, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Compass,
-  Sliders,
-  XCircle,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlertCircle, ArrowRight, CheckCircle2, Compass, XCircle } from 'lucide-react';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { StudioPageHeader } from '../ui/StudioPageHeader';
 
+type ViewTab = 'builder' | 'matrix';
 type CorpusSize = 'small' | 'medium' | 'massive';
 type QueryNature = 'factoid' | 'multihop' | 'global' | 'code';
 type LatencyReq = 'realtime' | 'interactive' | 'async';
 
 export const CapabilitiesDecisionLab: React.FC = () => {
+  const [tab, setTab] = useState<ViewTab>('builder');
   const [corpus, setCorpus] = useState<CorpusSize>('medium');
   const [queryType, setQueryType] = useState<QueryNature>('multihop');
   const [latency, setLatency] = useState<LatencyReq>('interactive');
   const [strictAcl, setStrictAcl] = useState<boolean>(true);
 
-  const recommendation = useMemo(() => {
+  const rec = useMemo(() => {
     if (queryType === 'code') {
       return {
-        title: 'Filesystem / Grep / AST Agentic Search (Zero Vector DB)',
-        badge: 'Agentic Code Runtime',
-        flow: ['Glob / Tree Map', 'ripgrep + AST Symbols', 'Exact File Line Read', 'Grounded LLM'],
-        why: 'Codebases have strict lexical symbols, call graphs, and constant git churn. Agentic ripgrep + direct reads achieve >93% accuracy with zero stale embeddings.',
-        avoid: 'Do NOT build a heavy Microsoft GraphRAG or naive 512-token vector chunker over rapidly changing source code.',
+        title: 'Filesystem / ripgrep / AST Agentic Search',
+        badge: 'Zero Vector DB',
+        flow: ['Glob Tree', 'ripgrep + AST', 'Exact Line Read', 'Grounded LLM'],
+        why: 'Zero stale embeddings and exact symbol tracing across live git repositories.',
+        avoid: 'Avoid heavy GraphRAG or fixed 512-token chunking over fast-changing code.',
       };
     }
-
     if (corpus === 'small' && !strictAcl && latency !== 'async') {
       return {
-        title: 'Cache-Augmented Generation (CAG) + Prompt Caching',
-        badge: 'Zero-Retrieval Architecture',
-        flow: ['Full Corpus (<80K tok)', 'Precomputed KV-Cache', 'Direct Bookend Context', 'LLM'],
-        why: 'When your entire knowledge base fits comfortably under ~80K tokens with low distractor density, preloading into KV-Cache eliminates retrieval misses AND cuts latency.',
-        avoid: 'Do NOT over-engineer a vector database, chunking pipeline, and reranker for 40 Markdown pages!',
+        title: 'Cache-Augmented Generation (CAG)',
+        badge: 'Preloaded KV-Cache',
+        flow: ['Corpus (<80K)', 'Preload KV-Cache', 'Bookend Prompt', 'Direct Answer'],
+        why: 'Eliminates retrieval misses completely when the whole corpus fits under 80K tokens.',
+        avoid: 'Do not build a vector DB and reranker stack for 40 stable Markdown pages.',
       };
     }
-
     if (queryType === 'global') {
       return {
-        title: 'Hierarchical GraphRAG (Leiden / LightRAG) + Map-Reduce',
-        badge: 'Global Sensemaking Stack',
-        flow: ['Entity + Community KG', 'Hierarchical Summaries', 'Map-Reduce / DRIFT', 'Synthesis LLM'],
-        why: 'Corpus-wide thematic questions ("Top 5 recurring risks across 10,000 audits") cannot be solved by Top-K vector chunks—you need pre-aggregated community summaries.',
-        avoid: 'Do NOT use flat Top-10 vector RAG for global aggregation, and budget for 10x–30x indexing cost + incremental update lag.',
+        title: 'Hierarchical GraphRAG (Leiden / LightRAG)',
+        badge: 'Global Sensemaking',
+        flow: ['Entity KG', 'Leiden Clusters', 'Pre-Summaries', 'Map-Reduce LLM'],
+        why: 'Pre-aggregated community summaries solve corpus-wide trend questions that Top-K search misses.',
+        avoid: 'Budget for 10x to 28x indexing cost and slower incremental updates.',
       };
     }
-
     if (queryType === 'multihop' && latency === 'async') {
       return {
-        title: 'Agentic RAG (A-RAG) + HippoRAG 2 Dual-Node PPR',
-        badge: 'Deep Reasoning Stack',
-        flow: ['Agent Planner', 'Hybrid + PPR Graph Hop', 'Full Doc Reader', 'NLI Claim Verifier'],
-        why: 'With relaxed latency budgets, exposing hierarchical search + associative graph hops + full document reading lets the model iterate until multi-hop chains are 100% verified.',
-        avoid: 'Never ship unbounded loops—cap tool turns (max 6–8), enforce strict token budgets, and sandbox against prompt injection.',
+        title: 'Agentic RAG (A-RAG) + HippoRAG 2 PPR',
+        badge: 'Deep Reasoning',
+        flow: ['Agent Planner', 'Hybrid + PPR Hop', 'Full Doc Read', 'Claim Verifier'],
+        why: 'Combines autonomous search pivots with fast associative PageRank hops for multi-doc audits.',
+        avoid: 'Always enforce max turn limits and sandbox read-only tools against prompt injection.',
       };
     }
-
     return {
-      title: 'Production Hybrid RAG + Contextual Chunks + Cross-Encoder Rerank',
-      badge: 'Enterprise Workhorse',
+      title: 'Hybrid RAG + Contextual Chunks + Cross-Encoder',
+      badge: 'Production Workhorse',
       flow: [
-        strictAcl ? 'ACL Bitmap Pre-Filter' : 'Clean Metadata Filter',
-        'Contextual Dense + BM25 (RRF)',
+        strictAcl ? 'ACL Bitmap Filter' : 'Metadata Filter',
+        'Contextual Dense + BM25',
         'Cross-Encoder Top-5',
-        'Bookend Prompt + Citations',
+        'Bookend Prompt',
       ],
-      why: 'Delivers the highest accuracy-per-dollar and sub-2s p95 latency across millions of enterprise documents—solving 85%+ of real-world retrieval needs cleanly.',
-      avoid: 'Do NOT skip Cross-Encoder reranking or stuff Top-25 raw chunks into the prompt (triggers immediate Context Rot).',
+      why: 'Best accuracy per dollar and sub-2s p95 latency across millions of enterprise files.',
+      avoid: 'Never skip Cross-Encoder reranking or stuff 25 raw chunks into the prompt.',
     };
   }, [corpus, queryType, latency, strictAcl]);
 
   return (
-    <div className="space-y-8">
-      {/* Honest Capability Boundaries: CAN / FRAGILE / CANNOT */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="atlas-card p-5 border-t-4 border-t-emerald-500">
-          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-extrabold uppercase tracking-wider mb-2">
-            <CheckCircle2 className="w-4 h-4" /> What RAG Excels At (CAN DO)
-          </div>
-          <ul className="space-y-2.5 text-sm sm:text-[15.5px] text-[var(--text-secondary)]">
-            <li className="flex gap-2">
-              <span className="text-emerald-500 font-bold">✓</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Dynamic, private enterprise facts</strong> updated daily without expensive model retraining.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-emerald-500 font-bold">✓</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Verifiable citations &amp; audit trails</strong> pinning claims back to exact source paragraphs.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-emerald-500 font-bold">✓</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Attention protection:</strong> filtering 10M documents down to 5 crisp chunks so LLMs avoid Context Rot.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-emerald-500 font-bold">✓</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Per-user access control:</strong> restricting retrieved evidence dynamically to what the caller may see.
-              </span>
-            </li>
-          </ul>
-        </div>
+    <div className="space-y-5">
+      <StudioPageHeader
+        stepBadge="Studio 09"
+        title="Capabilities Matrix & Stack Builder"
+        oneLiner="Dial in your real constraints to generate a clean target stack, or inspect hard RAG boundaries."
+        accent="emerald"
+        rightSlot={
+          <SegmentedControl
+            layoutId="cap-tab"
+            value={tab}
+            onChange={setTab}
+            accent="emerald"
+            size="sm"
+            options={[
+              { id: 'builder', label: 'Architecture Builder' },
+              { id: 'matrix', label: 'Can / Cannot Matrix' },
+            ]}
+          />
+        }
+      />
 
-        <div className="atlas-card p-5 border-t-4 border-t-amber-500">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-mono text-xs font-extrabold uppercase tracking-wider mb-2">
-            <AlertCircle className="w-4 h-4" /> Fragile / Needs Graph or Agents
-          </div>
-          <ul className="space-y-2.5 text-sm sm:text-[15.5px] text-[var(--text-secondary)]">
-            <li className="flex gap-2">
-              <span className="text-amber-500 font-bold">▲</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Multi-hop reasoning chains</strong> linking 3+ separate documents (needs HippoRAG / Agentic loops).
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-amber-500 font-bold">▲</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Corpus-wide thematic synthesis</strong> ("trends across 5,000 tickets" — needs hierarchical summaries).
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-amber-500 font-bold">▲</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Temporal conflict resolution</strong> when old &amp; new versions coexist without strict superseding metadata.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-amber-500 font-bold">▲</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Dense visual PDFs &amp; schematics</strong> (fails with plain OCR; requires VLM / ColPali indexing).
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="atlas-card p-5 border-t-4 border-t-rose-500">
-          <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-mono text-xs font-extrabold uppercase tracking-wider mb-2">
-            <XCircle className="w-4 h-4" /> What RAG Cannot Do (STOP!)
-          </div>
-          <ul className="space-y-2.5 text-sm sm:text-[15.5px] text-[var(--text-secondary)]">
-            <li className="flex gap-2">
-              <span className="text-rose-500 font-bold">✖</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Exact math / SQL aggregations</strong> ("sum revenue across 80,000 invoices") → use Text-to-SQL or Code Execution!
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-rose-500 font-bold">✖</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Teach new reasoning skills, tone, or domain syntax</strong> → that requires Fine-Tuning (SFT/RL), not retrieval.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-rose-500 font-bold">✖</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Invent missing truth or fix corrupted source data</strong> — garbage docs guarantee confident hallucinations.
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-rose-500 font-bold">✖</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">Prove universal negatives</strong> ("Verify NO contract ever had clause X") from Top-K approximate search!
-              </span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Interactive Architecture Decision Engine */}
-      <div className="atlas-card overflow-hidden">
-        <div className="p-5 border-b border-[var(--border-color)] bg-[var(--bg-subtle)]/60">
-          <div className="text-xs font-mono uppercase tracking-wider font-bold text-[var(--accent-blue)] flex items-center gap-1.5">
-            <Sliders className="w-4 h-4" />
-            Interactive Production Architecture Recommender
-          </div>
-          <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] mt-1">
-            Configure Your Constraints → Get the Right Retrieval Stack
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Controls */}
-          <div className="lg:col-span-5 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border-color)] space-y-5 bg-[var(--bg-card)]">
+      {tab === 'builder' ? (
+        <div className="studio-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-[var(--border-color)] space-y-4 bg-[var(--bg-card)]">
             <div>
-              <div className="text-sm font-bold text-[var(--text-primary)] mb-2">1. Corpus Scale</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
+              <div className="text-xs font-mono font-bold uppercase text-[var(--text-muted)] mb-2">
+                1. Corpus Scale
+              </div>
+              <SegmentedControl
+                layoutId="c-scale"
+                value={corpus}
+                onChange={setCorpus}
+                size="sm"
+                options={[
                   { id: 'small', label: '<80K tok' },
-                  { id: 'medium', label: '1K–500K docs' },
+                  { id: 'medium', label: '1K to 500K' },
                   { id: 'massive', label: '1M+ docs' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setCorpus(opt.id as CorpusSize)}
-                    className={`py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold border cursor-pointer ${
-                      corpus === opt.id
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-color)]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+                ]}
+              />
             </div>
 
             <div>
-              <div className="text-sm font-bold text-[var(--text-primary)] mb-2">2. Primary Query Pattern</div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: 'factoid', label: 'Factoid / Lookup' },
-                  { id: 'multihop', label: 'Multi-Hop Analysis' },
-                  { id: 'global', label: 'Global Corpus Trends' },
-                  { id: 'code', label: 'Codebase / Repo' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setQueryType(opt.id as QueryNature)}
-                    className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border cursor-pointer ${
-                      queryType === opt.id
-                        ? 'bg-violet-600 text-white border-violet-600'
-                        : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-color)]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="text-xs font-mono font-bold uppercase text-[var(--text-muted)] mb-2">
+                2. Query Pattern
               </div>
+              <SegmentedControl
+                layoutId="c-query"
+                value={queryType}
+                onChange={setQueryType}
+                accent="violet"
+                size="sm"
+                options={[
+                  { id: 'factoid', label: 'Factoid' },
+                  { id: 'multihop', label: 'Multi-Hop' },
+                  { id: 'global', label: 'Global Trends' },
+                  { id: 'code', label: 'Codebase' },
+                ]}
+              />
             </div>
 
             <div>
-              <div className="text-sm font-bold text-[var(--text-primary)] mb-2">3. Latency Budget (p95)</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'realtime', label: '<1.2s Fast' },
-                  { id: 'interactive', label: '1.5–3s Chat' },
-                  { id: 'async', label: '5–30s Deep' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setLatency(opt.id as LatencyReq)}
-                    className={`py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold border cursor-pointer ${
-                      latency === opt.id
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-color)]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="text-xs font-mono font-bold uppercase text-[var(--text-muted)] mb-2">
+                3. Latency Budget (p95)
               </div>
+              <SegmentedControl
+                layoutId="c-lat"
+                value={latency}
+                onChange={setLatency}
+                accent="emerald"
+                size="sm"
+                options={[
+                  { id: 'realtime', label: '<1.2s' },
+                  { id: 'interactive', label: '1.5s to 3s' },
+                  { id: 'async', label: '5s to 30s' },
+                ]}
+              />
             </div>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] cursor-pointer">
-              <span className="text-sm font-bold text-[var(--text-primary)]">
-                Strict Per-User Document ACLs / RBAC?
-              </span>
+            <label className="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--bg-subtle)]/75 border border-[var(--border-color)] cursor-pointer">
+              <span className="text-sm font-bold">Strict Per-User Document ACLs?</span>
               <input
                 type="checkbox"
                 checked={strictAcl}
@@ -272,55 +157,100 @@ export const CapabilitiesDecisionLab: React.FC = () => {
             </label>
           </div>
 
-          {/* Output Recommendation Blueprint */}
-          <div className="lg:col-span-7 p-5 sm:p-7 blueprint-grid flex flex-col justify-between gap-5">
+          <motion.div
+            key={rec.title}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="lg:col-span-7 p-6 studio-canvas flex flex-col justify-between gap-5"
+          >
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-600 text-white mb-3">
                 <Compass className="w-3.5 h-3.5" />
-                RECOMMENDED: {recommendation.badge}
+                {rec.badge}
               </span>
-              <h4 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] leading-tight">
-                {recommendation.title}
-              </h4>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] leading-tight">
+                {rec.title}
+              </h3>
 
-              {/* Visual Recommended Pipeline */}
-              <div className="mt-5 p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-strong)]">
-                <div className="text-xs font-mono font-bold uppercase text-[var(--text-muted)] mb-3">
-                  Target Architecture Flow
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {recommendation.flow.map((step, i) => (
-                    <React.Fragment key={step}>
-                      <span className="px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-sm font-mono font-bold text-[var(--text-primary)]">
-                        {step}
-                      </span>
-                      {i < recommendation.flow.length - 1 && (
-                        <ArrowRight className="w-4 h-4 text-[var(--accent-blue)]" />
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
+              <div className="mt-4 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] flex flex-wrap items-center gap-2">
+                {rec.flow.map((step, i) => (
+                  <React.Fragment key={step}>
+                    <span className="px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-sm font-mono font-bold">
+                      {step}
+                    </span>
+                    {i < rec.flow.length - 1 && <ArrowRight className="w-4 h-4 text-[var(--accent-blue)]" />}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-emerald-500/8 border border-emerald-500/25">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
                 <div className="text-xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-300 mb-1">
-                  Why This Architecture Wins Here
+                  Why It Wins
                 </div>
-                <p className="text-base text-[var(--text-primary)]">{recommendation.why}</p>
+                <p className="text-sm sm:text-base font-medium text-[var(--text-primary)]">{rec.why}</p>
               </div>
-
-              <div className="p-4 rounded-xl bg-rose-500/8 border border-rose-500/25">
+              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30">
                 <div className="text-xs font-mono font-bold uppercase text-rose-700 dark:text-rose-300 mb-1">
-                  Anti-Pattern To Avoid
+                  Avoid This Trap
                 </div>
-                <p className="text-base text-[var(--text-primary)]">{recommendation.avoid}</p>
+                <p className="text-sm sm:text-base font-medium text-[var(--text-primary)]">{rec.avoid}</p>
               </div>
             </div>
+          </motion.div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="studio-card p-5 border-t-4 border-t-emerald-500 space-y-3">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-extrabold uppercase">
+              <CheckCircle2 className="w-4 h-4" /> RAG Excels At (CAN DO)
+            </div>
+            {[
+              'Fresh private enterprise knowledge without retraining',
+              'Verifiable inline citations and audit trails',
+              'Filtering 10M docs down to 5 crisp chunks to stop Context Rot',
+              'Enforcing dynamic per-user RBAC access permissions',
+            ].map((item) => (
+              <div key={item} className="p-3 rounded-xl bg-emerald-500/8 text-sm sm:text-[15px] font-semibold">
+                {item}
+              </div>
+            ))}
+          </div>
+
+          <div className="studio-card p-5 border-t-4 border-t-amber-500 space-y-3">
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-mono text-xs font-extrabold uppercase">
+              <AlertCircle className="w-4 h-4" /> Needs Graph or Agent Loops
+            </div>
+            {[
+              'Multi-hop chains spanning 3+ separate documents',
+              'Global corpus trends across thousands of reports',
+              'Temporal conflict resolution across superseded drafts',
+              'Visual PDFs with charts and diagrams (needs ColPali / VLM)',
+            ].map((item) => (
+              <div key={item} className="p-3 rounded-xl bg-amber-500/8 text-sm sm:text-[15px] font-semibold">
+                {item}
+              </div>
+            ))}
+          </div>
+
+          <div className="studio-card p-5 border-t-4 border-t-rose-500 space-y-3">
+            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-mono text-xs font-extrabold uppercase">
+              <XCircle className="w-4 h-4" /> RAG Cannot Do (STOP!)
+            </div>
+            {[
+              'Exact SQL aggregations across 80,000 rows (use Text-to-SQL)',
+              'Teaching new reasoning skills or writing styles (use Fine-Tuning)',
+              'Fixing contradictory or corrupted ground-truth source files',
+              'Proving universal negatives from approximate Top-K search',
+            ].map((item) => (
+              <div key={item} className="p-3 rounded-xl bg-rose-500/8 text-sm sm:text-[15px] font-semibold">
+                {item}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

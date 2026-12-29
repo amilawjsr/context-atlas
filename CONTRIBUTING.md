@@ -9,7 +9,7 @@ Thank you for helping make **Context Atlas** the sharpest open-source visual ref
    - Include honest **fatal weaknesses**, real benchmarks/citations, and concise execution flows.
 2. **Enhance or Add an Interactive Visual Lab**:
    - Create a self-contained visual lab inside `src/components/labs/`.
-   - Prioritize **interactive visual intuition over walls of text**—every concept should be manipulable with sliders, toggles, or animated diagrams.
+   - Prioritize **interactive visual intuition over walls of text**. Every concept should be manipulable with sliders, toggles, or animated diagrams.
    - Ensure generous typography, WCAG AAA readability in both Light & Dark modes, and responsive mobile layouts.
 3. **Fix Bugs or Improve Accessibility**:
    - Open an issue or PR with a brief description and screenshot.
