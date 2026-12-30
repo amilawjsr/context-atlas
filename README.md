@@ -1,26 +1,24 @@
 # Context Atlas
 
-**A high-contrast, first-principles interactive visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
+**An interactive, first-principles visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
 
 Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.github.io/context-atlas/)**
 
 ---
 
-## Structured 13-Module Interactive Learning Path
+## Frontend Stack & Architecture
 
-1. **How RAG Works (Start Here):** Dummy-friendly 6-step animated walkthrough starting from a single PDF document to a cited LLM answer, then showing where naive RAG cracks.
-2. **Big Picture Atlas Map:** Interactive pan-and-zoom map of all modules with dedicated non-overlapping toolbar controls and live signal conduits.
-3. **7-Stage Failure Cascade:** Multiplicative reliability decay simulator.
-4. **Chunking Studio:** Live visual comparison of Fixed, Recursive, Semantic, Parent-Child, Contextual Retrieval, and Late Chunking.
-5. **Embeddings & ANN Space:** Animated HTML5 Canvas visualizing anisotropy, domain shift, Hybrid RRF, ColBERT MaxSim, and vector quantization.
-6. **GraphRAG & Limits:** Leiden communities, HippoRAG 2 PPR, LightRAG, plus live Fault Switchboard (Entity Split, Supernode Explosion, Cypher Drift, Graph DB Limits).
-7. **Context Rot Lab:** Interactive token ribbon, Lost in the Middle U-curve, RULER effective window, and KV-cache physics.
-8. **Agentic Search Studio:** Animated control flow graph stepping through Static RAG, CRAG, and Agentic tool loops.
-9. **All 23 Techniques Taxonomy:** Filterable constellation map across 6 architectural families.
-10. **Myth-Busting Arena:** Visual dissections of 7 major RAG and long-context myths.
-11. **SLMs & Hard Systems:** Interactive SLM vs Frontier router and 6 enterprise barriers (ACLs, CDC, Dirty PDFs, p99 latency, eval drift, prompt injection).
-12. **Can / Cannot & Stack Builder:** Interactive architecture recommender and honest capability matrix.
-13. **Research Paper Atlas:** 16 landmark papers from 2020 to 2026.
+- **React 19 + TypeScript + Vite + Tailwind CSS v4**
+- **React Flow (`@xyflow/react`)** for silky-smooth native pan, zoom, minimap, and clickable architecture graph exploration (with a dedicated Mobile Cards view for small screens).
+- **Framer Motion** for tactile page transitions and animated interactive controls.
+- **Inter + JetBrains Mono** typography on a clean high-contrast white-and-black Stripe-inspired workspace (with Dark Mode toggle).
+
+## 13 Interactive Learning Modules (Grouped Into 4 Phases)
+
+- **Phase 1 (Start Here):** Live RAG Playground (with real documents and live sabotage switches), Interactive React Flow System Map.
+- **Phase 2 (Core Retrieval):** 7-Stage Failure Cascade, Chunking Studio (Cookbook analogy), Embedding Space & ANN (Supermarket vs Broom Closet analogy).
+- **Phase 3 (Advanced AI):** GraphRAG Detective Board & Failure Switchboard, Context Rot Lab, Agentic Search Detective Control Graph.
+- **Phase 4 (Mastery & Truth):** All 23 RAG Techniques Constellation, Myth-Busting Arena, SLMs & 6 Hard Systems Dependencies, Can / Cannot & Stack Builder, 16 Landmark Research Papers (2020 to 2026).
 
 ## Local Development
 

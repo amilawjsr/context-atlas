@@ -265,6 +265,7 @@ export const EmbeddingSpaceLab: React.FC = () => {
         stepBadge="Module 05"
         title="Embedding Space, Anisotropy & Retrieval Engines"
         oneLiner="Watch vectors collapse into a narrow cone and drift off-target under proprietary domain shift."
+        analogy="Think of a supermarket organized by meaning so apples sit beside pears. Anisotropy is cramming the entire supermarket into one narrow broom closet so soap sits two inches from apples."
         accent="blue"
         rightSlot={
           <SegmentedControl

@@ -199,6 +199,7 @@ export const AgenticSearchLab: React.FC = () => {
         stepBadge="Module 08"
         title="Agentic Search & Iterative Self-Correction"
         oneLiner="Watch the live control graph execute real queries across Static RAG, CRAG, and Agentic tool loops."
+        analogy="Static RAG is a junior clerk who makes one blind trip to the archive and hands you whatever they grabbed. Agentic Search is a senior detective who checks a file, spots it is outdated, runs a second search, and verifies the final date."
         accent="emerald"
         rightSlot={
           <SegmentedControl

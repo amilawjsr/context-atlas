@@ -215,6 +215,7 @@ export const ChunkingLab: React.FC = () => {
         stepBadge="Module 04"
         title="Chunking Studio: Watch Documents Fracture or Heal"
         oneLiner="Test Query: What was Helix Cloud's Q3 2025 gross margin? Switch strategies to see how slicing alters meaning."
+        analogy="Think of tearing a cookbook blindly every 500 letters: Card 1 lists flour and eggs, while Card 2 says 'Bake it at 400F' without naming the cake."
         accent="violet"
         rightSlot={
           <SegmentedControl
