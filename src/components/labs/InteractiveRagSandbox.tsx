@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, FileText, Scissors, Layers, Unplug, Network, ArrowRight, Sparkles, ChevronDown, Code2, Stethoscope, MessageCircleQuestion } from "lucide-react";
-import { StageArt } from "../ui/StageArt";
+import { motion } from 'framer-motion';
+import {
+  AlertTriangle,
+  ArrowRight,
+  ArrowDown,
+  CheckCircle2,
+  GitFork,
+  Layers,
+  Scissors,
+  ShieldOff,
+  Sparkles,
+} from 'lucide-react';
+import { StageArt } from '../ui/StageArt';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import type { PageId } from './ReactFlowAtlasMap';
 
 interface InteractiveRagSandboxProps {
@@ -8,305 +20,453 @@ interface InteractiveRagSandboxProps {
 }
 
 type DocId = 'policy' | 'medical' | 'code';
-type ExperimentMode = 'no-rag' | 'clean-rag' | 'bad-chunk' | 'noise-flood' | 'multi-hop';
+type ModeId = 'no-rag' | 'clean-rag' | 'bad-chunk' | 'noise-flood' | 'multi-hop';
 
-interface ChunkCard {
-  id: string;
+interface ModeVisualSpec {
+  id: ModeId;
   label: string;
-  snippet: string;
-  score: number;
-  selected: boolean;
-  kind: 'gold' | 'broken' | 'noise' | 'normal';
+  icon: React.ComponentType<{ className?: string }>;
+  color: string;
+  statusTag: string;
+  shortAnswer: Record<DocId, string>;
+  oneLineCaption: string;
+  cta?: { label: string; page: PageId };
 }
 
-interface DocScenario {
-  id: DocId;
-  name: string;
-  fileName: string;
-  question: string;
-  multiHopQuestion: string;
-  chunksByMode: Record<ExperimentMode, ChunkCard[]>;
-  aiOutput: Record<
-    ExperimentMode,
-    {
-      status: 'pass' | 'fail' | 'warn';
-      answer: string;
-      citation: string;
-      lesson: string;
-      deepDiveTarget?: { label: string; page: PageId };
-    }
-  >;
-}
+const MODES: ModeVisualSpec[] = [
+  {
+    id: 'no-rag',
+    label: 'No RAG',
+    icon: ShieldOff,
+    color: '#e11d48',
+    statusTag: 'CLOSED BOOK GUESS',
+    shortAnswer: {
+      policy: 'Guesses "$500?" (Wrong)',
+      medical: 'Says "Safe?" (Danger!)',
+      code: 'Generic timeout tip',
+    },
+    oneLineCaption: 'AI cannot see your private file, so it guesses from old memory.',
+  },
+  {
+    id: 'clean-rag',
+    label: 'Clean RAG',
+    icon: CheckCircle2,
+    color: '#059669',
+    statusTag: 'VERIFIED ANSWER',
+    shortAnswer: {
+      policy: '$2,400/yr [Page 4]',
+      medical: 'DO NOT MIX [Page 3]',
+      code: 'retryLoop.ts:98 (No cap)',
+    },
+    oneLineCaption: 'Librarian fetches the exact matching card and hands it to the AI.',
+    cta: { label: 'Open Interactive Map', page: 'overview' },
+  },
+  {
+    id: 'bad-chunk',
+    label: 'Bad Slice',
+    icon: Scissors,
+    color: '#d97706',
+    statusTag: 'ANSWER CUT OFF',
+    shortAnswer: {
+      policy: 'Amount sheared off!',
+      medical: 'Warning word cut off!',
+      code: 'Catch block severed!',
+    },
+    oneLineCaption: 'Blind 500-char slicing rips the answer away from its heading.',
+    cta: { label: 'Fix in Chunking Lab', page: 'chunking' },
+  },
+  {
+    id: 'noise-flood',
+    label: 'Noise Flood',
+    icon: AlertTriangle,
+    color: '#e11d48',
+    statusTag: 'CONTEXT ROT',
+    shortAnswer: {
+      policy: 'Confused by 2022 draft',
+      medical: 'Fooled by look-alike drug',
+      code: 'Read stale mock file',
+    },
+    oneLineCaption: 'Sending 15 noisy cards drowns the real fact in middle attention rot.',
+    cta: { label: 'See Context Rot Lab', page: 'context-rot' },
+  },
+  {
+    id: 'multi-hop',
+    label: '2-Hop Gap',
+    icon: GitFork,
+    color: '#7c3aed',
+    statusTag: 'MISSING BRIDGE',
+    shortAnswer: {
+      policy: 'Missed Entity_Tiers.pdf',
+      medical: 'Missed Patient #402 chart',
+      code: 'Missed redisErrors.ts',
+    },
+    oneLineCaption: 'One vector search cannot connect two separate files. GraphRAG & Agents do.',
+    cta: { label: 'Solve With GraphRAG', page: 'graphrag' },
+  },
+];
 
-const SCENARIOS: Record<DocId, DocScenario> = {
+const DOC_META: Record<DocId, { label: string; file: string; goldCard: string; question: string }> = {
   policy: {
-    id: 'policy',
-    name: 'Company Policy PDF',
-    fileName: 'HR_Handbook_2026.pdf',
-    question: 'What is our 2026 remote office stipend?',
-    multiHopQuestion: 'Do Berlin contractors qualify for the 2026 stipend?',
-    chunksByMode: {
-      'no-rag': [
-        { id: 'n1', label: 'No Search Run', snippet: 'PDF stays locked outside the LLM training cutoff.', score: 0, selected: false, kind: 'normal' },
-      ],
-      'clean-rag': [
-        { id: 'c1', label: 'Card 1 (p.2)', snippet: 'Travel: economy flights reimbursed up to $900.', score: 0.34, selected: false, kind: 'normal' },
-        { id: 'c2', label: 'Card 2 (p.4)', snippet: '2026 Remote Office Stipend: $2,400/yr for full-time staff.', score: 0.94, selected: true, kind: 'gold' },
-        { id: 'c3', label: 'Card 3 (p.7)', snippet: 'Laptops must use hardware security keys.', score: 0.28, selected: false, kind: 'normal' },
-      ],
-      'bad-chunk': [
-        { id: 'b1', label: 'Torn Card A', snippet: '2026 Remote Office Stipend is listed in the next...', score: 0.89, selected: true, kind: 'broken' },
-        { id: 'b2', label: 'Torn Card B', snippet: '...$2,400/yr. Excludes contractors.', score: 0.41, selected: false, kind: 'broken' },
-        { id: 'b3', label: 'Card 3 (p.7)', snippet: 'Laptops must use hardware security keys.', score: 0.28, selected: false, kind: 'normal' },
-      ],
-      'noise-flood': [
-        { id: 'f1', label: '2022 Draft (Distractor)', snippet: '2022 Stipend draft: $1,000 one-time grant.', score: 0.88, selected: true, kind: 'noise' },
-        { id: 'f2', label: '2023 Memo (Distractor)', snippet: 'Office desk reimbursement paused in Q4 2023.', score: 0.86, selected: true, kind: 'noise' },
-        { id: 'f3', label: 'Card 2 (Buried #11)', snippet: '2026 Remote Office Stipend: $2,400/yr.', score: 0.82, selected: true, kind: 'gold' },
-      ],
-      'multi-hop': [
-        { id: 'm1', label: 'Card 2 (p.4)', snippet: '2026 remote stipend for full-time staff at Tier-A entities: $2,400/yr.', score: 0.91, selected: true, kind: 'gold' },
-        { id: 'm2', label: 'Missing Bridge Doc!', snippet: 'Entity_Tiers.pdf (Berlin = Tier-B) was NEVER retrieved.', score: 0.29, selected: false, kind: 'broken' },
-      ],
-    },
-    aiOutput: {
-      'no-rag': {
-        status: 'fail',
-        answer: 'Typical company stipends are around $500 to $1,000 per year.',
-        citation: 'No source supplied',
-        lesson: 'Without retrieval, the model has no handbook to check. Here it guesses a plausible amount.',
-      },
-      'clean-rag': {
-        status: 'pass',
-        answer: 'Your 2026 remote office stipend is $2,400 per year for full-time staff.',
-        citation: 'Verified: HR_Handbook_2026.pdf (Page 4)',
-        lesson: 'Retrieval-augmented generation (RAG) gives the model relevant text before it answers. Page 4 supplies both the amount and who qualifies.',
-      },
-      'bad-chunk': {
-        status: 'fail',
-        answer: 'The document mentions a 2026 stipend, though no dollar amount is provided.',
-        citation: 'Broken chunk boundary sheared the number off',
-        lesson: 'The first passage ends before the amount. Open Retrieval to see which half was left out.',
-        deepDiveTarget: { label: 'Fix This in Chunking Studio', page: 'chunking' },
-      },
-      'noise-flood': {
-        status: 'warn',
-        answer: 'The stipend may be $1,000 or paused (confused by outdated 2022 and 2023 drafts).',
-        citation: 'Context Rot: 12 noisy chunks drowned Page 4',
-        lesson: 'The old draft outranks the current handbook. Filter by year or rerank the passages before answering.',
-        deepDiveTarget: { label: 'Explore Context Rot Lab', page: 'context-rot' },
-      },
-      'multi-hop': {
-        status: 'fail',
-        answer: 'Full-time Tier-A staff get $2,400, yet I cannot tell which tier Berlin belongs to.',
-        citation: 'Single vector search missed bridge file Entity_Tiers.pdf',
-        lesson: 'The model needs the Berlin tier and the contractor eligibility rule. Neither appears in the retrieved passage.',
-        deepDiveTarget: { label: 'Solve With GraphRAG', page: 'graphrag' },
-      },
-    },
+    label: 'Policy PDF',
+    file: 'Policy_2026.pdf',
+    goldCard: 'Stipend: $2,400',
+    question: '2026 stipend?',
   },
   medical: {
-    id: 'medical',
-    name: 'Clinical Drug Sheet',
-    fileName: 'Pharmacology_2026.pdf',
-    question: 'Can patients on Warfarin safely take Compound-X?',
-    multiHopQuestion: 'Does Compound-X conflict with any drug approved for Patient #402?',
-    chunksByMode: {
-      'no-rag': [
-        { id: 'n1', label: 'No Search Run', snippet: 'New 2026 clinical sheet is unknown to model weights.', score: 0, selected: false, kind: 'normal' },
-      ],
-      'clean-rag': [
-        { id: 'c1', label: 'Dosage (p.1)', snippet: 'Standard adult dose: 20mg once daily with food.', score: 0.42, selected: false, kind: 'normal' },
-        { id: 'c2', label: 'Warning (p.3)', snippet: 'CONTRAINDICATED with Warfarin: severe bleeding risk.', score: 0.96, selected: true, kind: 'gold' },
-        { id: 'c3', label: 'Storage (p.5)', snippet: 'Store below 25C away from moisture.', score: 0.19, selected: false, kind: 'normal' },
-      ],
-      'bad-chunk': [
-        { id: 'b1', label: 'Torn Card A', snippet: 'Patients taking Warfarin should review section...', score: 0.88, selected: true, kind: 'broken' },
-        { id: 'b2', label: 'Torn Card B', snippet: '...CONTRAINDICATED due to severe bleeding risk.', score: 0.39, selected: false, kind: 'broken' },
-      ],
-      'noise-flood': [
-        { id: 'f1', label: 'Trial Note (Distractor)', snippet: 'Mild interaction observed with Vitamin K supplements.', score: 0.87, selected: true, kind: 'noise' },
-        { id: 'f2', label: 'Old Study (Distractor)', snippet: 'Compound-W showed safe co-administration in mice.', score: 0.85, selected: true, kind: 'noise' },
-        { id: 'f3', label: 'Warning (Buried #12)', snippet: 'CONTRAINDICATED with Warfarin: severe bleeding risk.', score: 0.81, selected: true, kind: 'gold' },
-      ],
-      'multi-hop': [
-        { id: 'm1', label: 'Warning (p.3)', snippet: 'CONTRAINDICATED with Warfarin.', score: 0.90, selected: true, kind: 'gold' },
-        { id: 'm2', label: 'Missing EHR Link!', snippet: 'Patient_402_Rx.pdf (takes Warfarin) was never linked.', score: 0.25, selected: false, kind: 'broken' },
-      ],
-    },
-    aiOutput: {
-      'no-rag': {
-        status: 'fail',
-        answer: 'Compound-X is a novel agent and no major interactions are widely reported.',
-        citation: 'Dangerous hallucination (No source)',
-        lesson: 'In high-stakes medicine, closed-book guessing is unacceptable.',
-      },
-      'clean-rag': {
-        status: 'pass',
-        answer: 'NO. Compound-X is strictly contraindicated with Warfarin due to severe bleeding risk.',
-        citation: 'Verified: Pharmacology_2026.pdf (Page 3)',
-        lesson: 'Open-book retrieval grounds safety-critical answers in verified clinical text.',
-      },
-      'bad-chunk': {
-        status: 'fail',
-        answer: 'Patients on Warfarin should check the next section (misses the contraindication).',
-        citation: 'Warning clause split across two chunks',
-        lesson: 'Bad chunk boundaries silently sever negations and warnings.',
-        deepDiveTarget: { label: 'Fix This in Chunking Studio', page: 'chunking' },
-      },
-      'noise-flood': {
-        status: 'warn',
-        answer: 'Animal studies of Compound-W looked safe, though minor Vitamin K effects exist.',
-        citation: 'Look-alike drug Compound-W distracted attention',
-        lesson: 'Near-miss semantic distractors (Compound-W vs Compound-X) trigger Context Rot.',
-        deepDiveTarget: { label: 'Explore Context Rot Lab', page: 'context-rot' },
-      },
-      'multi-hop': {
-        status: 'fail',
-        answer: 'Compound-X conflicts with Warfarin, yet I cannot see Patient #402 prescriptions.',
-        citation: '2-hop bridge across clinical guide + patient chart failed',
-        lesson: 'A drug warning alone cannot tell us which medications this fictional patient takes.',
-        deepDiveTarget: { label: 'Explore Agentic Search', page: 'agentic' },
-      },
-    },
+    label: 'Medical PDF',
+    file: 'Drug_2026.pdf',
+    goldCard: 'NO Warfarin!',
+    question: 'Warfarin safe?',
   },
   code: {
-    id: 'code',
-    name: 'Checkout Codebase',
-    fileName: 'src/checkout/retryLoop.ts',
-    question: 'What causes the checkout retry loop to spin forever?',
-    multiHopQuestion: 'Which upstream file maps Redis READONLY into TRANSIENT?',
-    chunksByMode: {
-      'no-rag': [
-        { id: 'n1', label: 'No Search Run', snippet: 'Private repository code was never in LLM training.', score: 0, selected: false, kind: 'normal' },
-      ],
-      'clean-rag': [
-        { id: 'c1', label: 'retryLoop.ts:98', snippet: 'while (err.kind === TRANSIENT) { retry() } // no max cap!', score: 0.93, selected: true, kind: 'gold' },
-        { id: 'c2', label: 'README.md', snippet: 'Checkout service uses Redis for idempotency locks.', score: 0.54, selected: false, kind: 'normal' },
-      ],
-      'bad-chunk': [
-        { id: 'b1', label: 'Torn Function', snippet: 'export async function submitOrder() { try { ...', score: 0.85, selected: true, kind: 'broken' },
-        { id: 'b2', label: 'Cut Catch Block', snippet: 'while (err.kind === TRANSIENT) { retry() }', score: 0.37, selected: false, kind: 'broken' },
-      ],
-      'noise-flood': [
-        { id: 'f1', label: 'Mock Test (Distractor)', snippet: 'mockRetryLoop returns success after 3 calls.', score: 0.88, selected: true, kind: 'noise' },
-        { id: 'f2', label: 'Old Docs (Distractor)', snippet: 'Increase Redis timeout to 3000ms for slow networks.', score: 0.86, selected: true, kind: 'noise' },
-        { id: 'f3', label: 'retryLoop.ts (Buried)', snippet: 'while (err.kind === TRANSIENT) // no max cap!', score: 0.80, selected: true, kind: 'gold' },
-      ],
-      'multi-hop': [
-        { id: 'm1', label: 'retryLoop.ts:98', snippet: 'Loops whenever err.kind === ErrorKind.TRANSIENT.', score: 0.92, selected: true, kind: 'gold' },
-        { id: 'm2', label: 'Missed Caller File!', snippet: 'redisErrors.ts:44 (READONLY -> TRANSIENT) not found by cosine.', score: 0.28, selected: false, kind: 'broken' },
-      ],
-    },
-    aiOutput: {
-      'no-rag': {
-        status: 'fail',
-        answer: 'Try increasing your HTTP timeout or adding a circuit breaker.',
-        citation: 'Generic guesswork (Never saw your repo)',
-        lesson: 'Without codebase retrieval, the AI gives generic textbook advice.',
-      },
-      'clean-rag': {
-        status: 'pass',
-        answer: 'retryLoop.ts line 98 runs while(err.kind === TRANSIENT) with no max-attempt exit.',
-        citation: 'Verified: src/checkout/retryLoop.ts:98',
-        lesson: 'Retrieving the exact function turns vague advice into a concrete bug fix.',
-      },
-      'bad-chunk': {
-        status: 'fail',
-        answer: 'submitOrder() looks normal in the retrieved snippet.',
-        citation: 'Blind token cut severed the catch/retry block',
-        lesson: 'The split hides the retry loop. Keeping the whole function together can preserve the error handler.',
-        deepDiveTarget: { label: 'Fix This in Chunking Studio', page: 'chunking' },
-      },
-      'noise-flood': {
-        status: 'warn',
-        answer: 'Increase Redis timeout to 3000ms (fooled by stale docs and unit test mocks).',
-        citation: 'Test mocks & old docs outranked real source code',
-        lesson: 'Unfiltered code search pulls mocks and docs that confuse diagnosis.',
-        deepDiveTarget: { label: 'Compare Dense vs Hybrid', page: 'embeddings' },
-      },
-      'multi-hop': {
-        status: 'fail',
-        answer: 'retryLoop.ts loops on TRANSIENT, yet I cannot trace which file sets READONLY.',
-        citation: 'Vector embeddings miss exact symbol imports',
-        lesson: 'Follow the caller into redisErrors.ts to find where READONLY becomes TRANSIENT.',
-        deepDiveTarget: { label: 'Watch Agentic Code Search', page: 'agentic' },
-      },
-    },
+    label: 'Code Repo',
+    file: 'retryLoop.ts',
+    goldCard: 'while(TRANSIENT)',
+    question: 'Why infinite?',
   },
 };
 
 export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ onNavigate }) => {
   const [docId, setDocId] = useState<DocId>('policy');
-  const [mode, setMode] = useState<ExperimentMode>('clean-rag');
+  const [modeId, setModeId] = useState<ModeId>('clean-rag');
 
-  const scenario = SCENARIOS[docId];
-  const chunks = scenario.chunksByMode[mode];
-  const output = scenario.aiOutput[mode];
-  const activeQuestion = mode === 'multi-hop' ? scenario.multiHopQuestion : scenario.question;
-  const [stage,setStage] = useState(3);
-  const selected = chunks.filter(c=>c.selected);
-  const success = output.status==='pass';
-  const skipped = mode==='no-rag';
-  const modes = [
-    ['clean-rag','Clean RAG',CheckCircle2],['no-rag','No RAG',Unplug],
-    ['bad-chunk','Split evidence',Scissors],['noise-flood','Extra noise',Layers],['multi-hop','Missing link',Network]
-  ] as const;
-  const sources = [['policy','Policy PDF',FileText],['medical','Medical guide',Stethoscope],['code','Codebase',Code2]] as const;
-  const labels = ['Question','Retrieval','AI model','Answer'];
-  const result = success?'Grounded':output.status==='warn'?'Conflicting':'Unsupported';
-  const notes = ['User input',skipped?'Skipped':mode==='bad-chunk'?'Cut short':mode==='multi-hop'?'Incomplete':mode==='noise-flood'?'Mixed results':'Best match',
-    skipped?'Memory only':`${selected.length} passage${selected.length===1?'':'s'} supplied`,result];
+  const mode = MODES.find((m) => m.id === modeId)!;
+  const doc = DOC_META[docId];
+  const isHealthy = modeId === 'clean-rag';
 
-  return <div className="sandbox">
-    <div className="lab-top">
-      <div><span className="eyebrow">Module 01 / 13</span>
-        <h1>RAG Playground</h1></div>
-      <div className="sources" role="group" aria-label="Example source">
-        {sources.map(([id,name,Icon])=><button key={id} aria-pressed={docId===id}
-          onClick={()=>setDocId(id)}><Icon/>{name}</button>)}
+  const retrieval = {
+    'no-rag': 'Search skipped',
+    'clean-rag': doc.goldCard,
+    'bad-chunk': 'Passage cut short',
+    'noise-flood': '15 competing passages',
+    'multi-hop': 'Second source missing',
+  }[modeId];
+  const steps = [
+    ['Question', doc.question],
+    ['Source', doc.file],
+    ['Model input', retrieval],
+    [mode.statusTag, mode.shortAnswer[docId]],
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Minimal Modern Visual Title Bar */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1.5">
+            <Sparkles className="w-3.5 h-3.5" />
+            Visual Machine 01
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.06]">
+            See How RAG Works
+          </h1>
+        </div>
+
+        <SegmentedControl
+          layoutId="doc-pick"
+          value={docId}
+          onChange={setDocId}
+          accent="ink"
+          size="sm"
+          options={[
+            { id: 'policy', label: 'Policy PDF' },
+            { id: 'medical', label: 'Medical PDF' },
+            { id: 'code', label: 'Code Repo' },
+          ]}
+        />
       </div>
-    </div>
-    <section className="board" aria-label="Retrieval-augmented generation simulation">
-      <div className="experiments" role="group" aria-label="Experiment">
-        {modes.map(([id,name,Icon])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
-          <Icon/>{name}</button>)}
-      </div>
-      <div className="flow">
-        <div className="query"><MessageCircleQuestion/>{activeQuestion}</div>
-        <div className="stages">
-          {labels.map((name,i)=><button key={name} aria-pressed={stage===i}
-            onClick={()=>setStage(i)} className={skipped&&i===1?'offline':''}>
-            <StageArt step={i} failed={!success && i===3} skipped={skipped && i===1}/>
-            <strong>{name}</strong><small>{notes[i]}</small>
-            {i!==3 && <span className="wire"><ArrowRight/></span>}
-          </button>)}
+
+      {/* BIG CENTERED ANIMATED VISUAL MACHINE (85% VISUAL, ZERO TEXT WALLS) */}
+      <div className="studio-card-bold overflow-hidden">
+        <ol
+          aria-label="RAG simulation"
+          aria-live="polite"
+          aria-atomic="true"
+          className="studio-canvas min-[880px]:hidden p-3 space-y-2"
+        >
+          {steps.map(([label, value], i) => (
+            <li key={i} className="relative flex items-center gap-3 px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] last:border-2"
+              style={i === 3 ? { borderColor: mode.color } : undefined}>
+              <div className="w-16 shrink-0">
+                <StageArt step={i} failed={i === 3 && !isHealthy} skipped={i === 2 && modeId === 'no-rag'} />
+              </div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-[var(--text-secondary)]">{label}</div>
+                <div className="text-base font-bold leading-tight">{value}</div>
+              </div>
+              {i < 3 && <ArrowDown aria-hidden="true" className="absolute left-9 -bottom-3.5 z-10 w-5 h-5 rounded-full bg-[var(--bg-card)] text-blue-600 dark:text-blue-400" />}
+            </li>
+          ))}
+        </ol>
+        <div className="studio-canvas p-8 hidden min-[880px]:block">
+          <div className="max-w-[940px] mx-auto">
+            <motion.svg
+              key={`${docId}-${modeId}`}
+              initial={{ opacity: 0.7 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              viewBox="0 0 920 320"
+              className="w-full h-auto select-none"
+              role="img"
+              aria-label="Animated RAG machine diagram"
+            >
+              {/* STAGE 1: YOUR DOCUMENT */}
+              <g>
+                <rect x="16" y="74" width="150" height="172" rx="18" fill="var(--bg-card)" stroke="var(--text-primary)" strokeWidth="2.2" />
+                <rect x="34" y="94" width="60" height="20" rx="6" fill="#2563eb" />
+                <text x="64" y="108" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  YOUR FILE
+                </text>
+                <text x="34" y="138" fill="var(--text-primary)" fontSize="14.5" fontWeight="800">
+                  {doc.file}
+                </text>
+                {[158, 178, 198, 218].map((y, idx) => (
+                  <rect
+                    key={y}
+                    x="34"
+                    y={y}
+                    width={idx === 1 ? 114 : 92}
+                    height="9"
+                    rx="4.5"
+                    fill={idx === 1 ? '#2563eb' : 'var(--bg-subtle)'}
+                  />
+                ))}
+                <text x="91" y="274" textAnchor="middle" fill="var(--text-muted)" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  1. DOCUMENT
+                </text>
+              </g>
+
+              {/* PIPE 1 -> 2 */}
+              {modeId === 'no-rag' ? (
+                <g>
+                  <line x1="196" y1="54" x2="196" y2="264" stroke="#e11d48" strokeWidth="3.5" strokeDasharray="7 6" />
+                  <rect x="150" y="24" width="92" height="24" rx="12" fill="#e11d48" />
+                  <text x="196" y="40" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+                    BLOCKED
+                  </text>
+                </g>
+              ) : (
+                <path
+                  d="M 168 160 L 236 160"
+                  fill="none"
+                  stroke={modeId === 'bad-chunk' ? '#d97706' : '#2563eb'}
+                  strokeWidth="3.5"
+                  className="animate-dash-flow"
+                />
+              )}
+
+              {/* STAGE 2: SLICED INDEX CARDS (CHUNKS) */}
+              <g opacity={modeId === 'no-rag' ? 0.22 : 1}>
+                {[
+                  { y: 62, label: 'Card A', active: false },
+                  { y: 132, label: modeId === 'bad-chunk' ? 'Cut in Half!' : doc.goldCard, active: true },
+                  { y: 202, label: modeId === 'multi-hop' ? 'Doc #2 Missing' : 'Card C', active: false },
+                ].map((c, idx) => {
+                  const stroke =
+                    c.active
+                      ? modeId === 'bad-chunk'
+                        ? '#d97706'
+                        : '#059669'
+                      : modeId === 'multi-hop' && idx === 2
+                      ? '#7c3aed'
+                      : 'var(--border-color)';
+                  return (
+                    <g key={idx}>
+                      <rect
+                        x="238"
+                        y={c.y}
+                        width="156"
+                        height="54"
+                        rx="14"
+                        fill="var(--bg-card)"
+                        stroke={stroke}
+                        strokeWidth={c.active ? 2.8 : 1.6}
+                        strokeDasharray={modeId === 'bad-chunk' && c.active ? '5 4' : modeId === 'multi-hop' && idx === 2 ? '5 4' : undefined}
+                      />
+                      <text
+                        x="316"
+                        y={c.y + 32}
+                        textAnchor="middle"
+                        fill={c.active ? 'var(--text-primary)' : 'var(--text-muted)'}
+                        fontSize="12.5"
+                        fontWeight="700"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        {c.label}
+                      </text>
+                    </g>
+                  );
+                })}
+                <text x="316" y="278" textAnchor="middle" fill="var(--text-muted)" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  2. INDEX CARDS
+                </text>
+              </g>
+
+              {/* PIPE 2 -> 3 */}
+              <path
+                d="M 396 159 L 456 159"
+                fill="none"
+                stroke={modeId === 'no-rag' ? 'var(--border-color)' : mode.color}
+                strokeWidth="3.5"
+                className={modeId === 'no-rag' ? '' : 'animate-dash-flow'}
+              />
+
+              {/* STAGE 3: MEANING RADAR (VECTOR SEARCH / NOISE) */}
+              <g opacity={modeId === 'no-rag' ? 0.22 : 1}>
+                <circle cx="526" cy="158" r="68" fill="var(--bg-card)" stroke="var(--border-color)" strokeWidth="2" />
+                <circle
+                  cx="526"
+                  cy="158"
+                  r="44"
+                  fill={modeId === 'noise-flood' ? 'rgba(225,29,72,0.10)' : 'rgba(37,99,235,0.08)'}
+                  stroke={modeId === 'noise-flood' ? '#e11d48' : '#2563eb'}
+                  strokeWidth="2"
+                  className={modeId === 'no-rag' ? '' : 'animate-pulse-ring'}
+                />
+
+                {/* Question Core */}
+                <circle cx="526" cy="158" r="14" fill="var(--text-primary)" />
+                <text x="526" y="162" textAnchor="middle" fill="var(--bg-page)" fontSize="11" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+                  Q
+                </text>
+
+                {/* Gold Match Orbit */}
+                <circle cx="556" cy="134" r="9" fill={modeId === 'bad-chunk' ? '#d97706' : '#059669'} />
+
+                {/* Flood of Noise Dots when Noise Flood active */}
+                {modeId === 'noise-flood' &&
+                  [
+                    [494, 128], [552, 184], [492, 182], [534, 118], [508, 198], [566, 156], [486, 154],
+                  ].map(([nx, ny], i) => (
+                    <circle key={i} cx={nx} cy={ny} r="6.5" fill="#e11d48" />
+                  ))}
+
+                {/* Disconnected 2nd Hop Node */}
+                {modeId === 'multi-hop' && (
+                  <g>
+                    <circle cx="584" cy="212" r="10" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeDasharray="3 3" />
+                    <text x="584" y="236" textAnchor="middle" fill="#7c3aed" fontSize="10" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+                      HOP 2?
+                    </text>
+                  </g>
+                )}
+
+                <rect x="466" y="52" width="120" height="24" rx="12" fill="var(--text-primary)" />
+                <text x="526" y="68" textAnchor="middle" fill="var(--bg-page)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  {doc.question}
+                </text>
+
+                <text x="526" y="278" textAnchor="middle" fill="var(--text-muted)" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  3. SEARCH RADAR
+                </text>
+              </g>
+
+              {/* PIPE 3 -> 4 */}
+              <path
+                d="M 596 158 L 664 158"
+                fill="none"
+                stroke={mode.color}
+                strokeWidth="4"
+                className="animate-dash-flow"
+              />
+
+              {/* STAGE 4: AI BRAIN & OUTPUT PILL */}
+              <g>
+                <rect
+                  x="668"
+                  y="74"
+                  width="234"
+                  height="172"
+                  rx="20"
+                  fill="var(--bg-card)"
+                  stroke={mode.color}
+                  strokeWidth="3"
+                />
+                <rect x="688" y="94" width="154" height="24" rx="12" fill={mode.color} />
+                <text x="765" y="110" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+                  {mode.statusTag}
+                </text>
+                <text x="688" y="158" fill="var(--text-primary)" fontSize="17" fontWeight="800">
+                  {mode.shortAnswer[docId]}
+                </text>
+                <rect
+                  x="688"
+                  y="182"
+                  width="194"
+                  height="42"
+                  rx="12"
+                  fill={isHealthy ? 'rgba(5,150,105,0.12)' : 'rgba(225,29,72,0.10)'}
+                />
+                <text
+                  x="785"
+                  y="207"
+                  textAnchor="middle"
+                  fill={mode.color}
+                  fontSize="12"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {isHealthy ? 'OPEN-BOOK GROUNDED' : 'NEEDS ENGINEERING FIX'}
+                </text>
+                <text x="785" y="274" textAnchor="middle" fill="var(--text-muted)" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                  4. AI OUTPUT
+                </text>
+              </g>
+            </motion.svg>
+          </div>
+        </div>
+
+        {/* BOTTOM TACTILE MODE SWITCHBOARD + ONE-LINE CAPTION */}
+        <div className="p-4 sm:p-6 border-t border-[var(--border-color)] bg-[var(--bg-card)] space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {MODES.map((m) => {
+              const Icon = m.icon;
+              const active = m.id === modeId;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setModeId(m.id)}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                    active
+                      ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border-zinc-950 dark:border-white shadow-sm'
+                      : 'bg-[var(--bg-subtle)]/65 text-[var(--text-primary)] border-transparent hover:border-[var(--border-color)]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-sm font-bold leading-tight">{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--border-color)]">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
+              {mode.oneLineCaption}
+            </p>
+            {mode.cta ? (
+              <button
+                type="button"
+                onClick={() => onNavigate(mode.cta!.page)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer shrink-0 transition-colors"
+              >
+                {mode.cta.label}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setModeId('clean-rag')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer shrink-0 transition-colors"
+              >
+                <Layers className="w-4 h-4" />
+                Turn RAG On
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      <div className="inspector" aria-live="polite">
-        {stage===0 && <div><b>Search in {scenario.fileName}</b><p>{activeQuestion}</p></div>}
-        {stage===1 && <div className="matches">{chunks.map(c=><div key={c.id}>
-          <b>{c.label} {c.selected && ' · Sent to AI'}</b>
-          {!skipped && <div className="score">Match <meter aria-label="Similarity" value={c.score}/>{Math.round(100*c.score)}%</div>}
-          <p>{c.snippet}</p></div>)}</div>}
-        {stage===2 && <div><b>Model input</b><p>{activeQuestion}</p>
-          {selected.map(c=><blockquote key={c.id}>{c.snippet}</blockquote>)}
-          {skipped && <p>No passages supplied</p>}</div>}
-        {stage===3 && <div className="comparison">
-          <div><b><FileText/>Retrieved evidence</b>
-            {selected.length ? selected.map(c=><p key={c.id}>{c.snippet}</p>) : <p>No document searched.</p>}
-            <small>{scenario.fileName}</small>
-          </div>
-          <div className={success?'grounded':'warning'}>
-            <b><Sparkles/>AI answer <span>{success?<CheckCircle2/>:<AlertTriangle/>}{result}</span></b>
-            <p>{output.answer}</p><small>{output.citation}</small>
-          </div></div>}
-      </div>
-    </section>
-    <details className="lesson"><summary><ChevronDown/>Why this happens
-      <small>Simulated {docId==='medical'?'· Fictional drug, no medical advice':'examples'}</small></summary>
-      <p>{output.lesson}</p>
-      {output.deepDiveTarget && <button onClick={()=>onNavigate(output.deepDiveTarget!.page)}>{output.deepDiveTarget.label}<ArrowRight/></button>}
-    </details>
-  </div>
+    </div>
+  );
 };

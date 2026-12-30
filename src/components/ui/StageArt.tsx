@@ -13,7 +13,7 @@ export function StageArt({ step, failed, skipped }: { step: number; failed: bool
   const id = 'tile' + step;
   const Glyph = skipped ? Unplug : failed ? AlertTriangle : [MessageCircleQuestion, Search, Cpu, Check][step];
   return (
-    <svg aria-hidden="true" viewBox="0 0 180 152" className="stage-art">
+    <svg aria-hidden="true" viewBox="0 0 180 152" className="w-full">
       <defs>
         <linearGradient id={id} x2=".8" y2="1">
           <stop stopColor={light} />

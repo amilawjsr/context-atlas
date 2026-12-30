@@ -1,0 +1,66 @@
+name: Event-Driven PR Review & Quality Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify-and-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Strict Punctuation & Hygiene Audit
+        run: node scripts/pr-audit.mjs
+
+      - name: TypeScript & Production Build Verification
+        run: npm run build
+
+      - name: Summarize Changed Files & Bundle Telemetry
+        id: stats
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | tr '\n' ',' | sed 's/,$//')
+          DIST_SIZE=$(du -sh dist | awk '{print $1}')
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "dist_size=$DIST_SIZE" >> "$GITHUB_OUTPUT"
+
+      - name: Post Automated PR Verification Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = [
+              '### Automated Context Atlas PR Review & Verification',
+              '',
+              '- **TypeScript & Vite Build:** Passed (`npm run build`)',
+              '- **Punctuation & Hygiene Gate:** Passed (Zero em-dashes, en-dashes, middle dots, bullets, or prose semicolons)',
+              `- **Production Bundle Size:** \`${{ steps.stats.outputs.dist_size }}\``,
+              `- **Changed Files:** \`${{ steps.stats.outputs.changed }}\``,
+              '',
+              '**Manual / Agent Review Checklist Before Merge:**',
+              '- Confirm interactive visualizations stay visual-first with minimal text.',
+              '- Confirm desktop (1440px) and mobile (390px) have zero horizontal overflow or overlapping UI.',
+              '- Confirm technical claims cite primary research papers.'
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
