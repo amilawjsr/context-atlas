@@ -58,7 +58,7 @@ export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
         </svg>
       </motion.div>
 
-      <div className="flex items-baseline gap-1 tracking-tight leading-none">
+      <div className="hidden min-[380px]:flex items-baseline gap-1 tracking-tight leading-none">
         <span className="font-display font-extrabold text-[19px] text-[var(--text-primary)]">
           context
         </span>

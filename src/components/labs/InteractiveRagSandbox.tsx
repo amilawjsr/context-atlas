@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowDown,
   CheckCircle2,
   GitFork,
   Layers,
@@ -10,6 +11,7 @@ import {
   ShieldOff,
   Sparkles,
 } from 'lucide-react';
+import { StageArt } from '../ui/StageArt';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import type { PageId } from './ReactFlowAtlasMap';
 
@@ -132,6 +134,20 @@ export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ on
   const doc = DOC_META[docId];
   const isHealthy = modeId === 'clean-rag';
 
+  const retrieval = {
+    'no-rag': 'Search skipped',
+    'clean-rag': doc.goldCard,
+    'bad-chunk': 'Passage cut short',
+    'noise-flood': '15 competing passages',
+    'multi-hop': 'Second source missing',
+  }[modeId];
+  const steps = [
+    ['Question', doc.question],
+    ['Source', doc.file],
+    ['Model input', retrieval],
+    [mode.statusTag, mode.shortAnswer[docId]],
+  ];
+
   return (
     <div className="space-y-6">
       {/* Minimal Modern Visual Title Bar */}
@@ -162,8 +178,28 @@ export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ on
 
       {/* BIG CENTERED ANIMATED VISUAL MACHINE (85% VISUAL, ZERO TEXT WALLS) */}
       <div className="studio-card-bold overflow-hidden">
-        <div className="studio-canvas p-4 sm:p-8 overflow-x-auto">
-          <div className="min-w-[740px] max-w-[940px] mx-auto">
+        <ol
+          aria-label="RAG simulation"
+          aria-live="polite"
+          aria-atomic="true"
+          className="studio-canvas min-[880px]:hidden p-3 space-y-2"
+        >
+          {steps.map(([label, value], i) => (
+            <li key={i} className="relative flex items-center gap-3 px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] last:border-2"
+              style={i === 3 ? { borderColor: mode.color } : undefined}>
+              <div className="w-16 shrink-0">
+                <StageArt step={i} failed={i === 3 && !isHealthy} skipped={i === 2 && modeId === 'no-rag'} />
+              </div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-[var(--text-secondary)]">{label}</div>
+                <div className="text-base font-bold leading-tight">{value}</div>
+              </div>
+              {i < 3 && <ArrowDown aria-hidden="true" className="absolute left-9 -bottom-3.5 z-10 w-5 h-5 rounded-full bg-[var(--bg-card)] text-blue-600 dark:text-blue-400" />}
+            </li>
+          ))}
+        </ol>
+        <div className="studio-canvas p-8 hidden min-[880px]:block">
+          <div className="max-w-[940px] mx-auto">
             <motion.svg
               key={`${docId}-${modeId}`}
               initial={{ opacity: 0.7 }}
@@ -390,6 +426,7 @@ export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ on
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setModeId(m.id)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                     active
@@ -398,7 +435,7 @@ export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ on
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span className="text-sm font-bold truncate">{m.label}</span>
+                  <span className="text-sm font-bold leading-tight">{m.label}</span>
                 </button>
               );
             })}

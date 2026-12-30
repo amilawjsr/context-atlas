@@ -188,7 +188,7 @@ export default function App() {
           <ContextAtlasLogo size={30} onClick={() => navigate('basics')} />
 
           {/* Center Modern Segmented Navigation Pills */}
-          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+          <nav className="hidden min-[940px]:flex items-center gap-1 p-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)]">
             {[
               { id: 'basics' as PageId, label: 'Start' },
               { id: 'overview' as PageId, label: 'Map' },
@@ -226,7 +226,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--bg-subtle)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+              className="min-[940px]:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--bg-subtle)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
               aria-label="Open all 13 visual labs"
             >
               <LayoutGrid className="w-3.5 h-3.5 text-blue-600" />
