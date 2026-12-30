@@ -287,7 +287,7 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
           edges={edges}
           nodeTypes={NODE_TYPES}
           fitView
-          fitViewOptions={{ padding: 0.14 }}
+          fitViewOptions={{ padding: 0.22 }}
           minZoom={0.35}
           maxZoom={1.75}
           nodesDraggable={false}
