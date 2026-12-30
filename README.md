@@ -11,7 +11,7 @@ Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.gith
 - **React 19 + TypeScript + Vite + Tailwind CSS v4**
 - **React Flow (`@xyflow/react`)** for silky-smooth native pan, zoom, minimap, and clickable architecture graph exploration (with a dedicated Mobile Cards view for small screens).
 - **Framer Motion** for tactile page transitions and animated interactive controls.
-- **Inter + JetBrains Mono** typography on a clean high-contrast white-and-black Stripe-inspired workspace (with Dark Mode toggle).
+- **Locally hosted Manrope + Inter + JetBrains Mono** typography on a light workspace with violet accents (with Dark Mode toggle).
 
 ## 13 Interactive Learning Modules (Grouped Into 4 Phases)
 

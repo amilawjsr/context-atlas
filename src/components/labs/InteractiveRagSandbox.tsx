@@ -1,18 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  AlertTriangle,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Cpu,
-  FileText,
-  Search,
-  Sparkles,
-  XCircle,
-} from 'lucide-react';
-import { SegmentedControl } from '../ui/SegmentedControl';
-import { StudioPageHeader } from '../ui/StudioPageHeader';
+import { AlertTriangle, CheckCircle2, FileText, Scissors, Layers, Unplug, Network, ArrowRight, Sparkles, ChevronDown, Code2, Stethoscope, MessageCircleQuestion } from "lucide-react";
+import { StageArt } from "../ui/StageArt";
 import type { PageId } from './ReactFlowAtlasMap';
 
 interface InteractiveRagSandboxProps {
@@ -77,7 +65,7 @@ const SCENARIOS: Record<DocId, DocScenario> = {
         { id: 'f3', label: 'Card 2 (Buried #11)', snippet: '2026 Remote Office Stipend: $2,400/yr.', score: 0.82, selected: true, kind: 'gold' },
       ],
       'multi-hop': [
-        { id: 'm1', label: 'Card 2 (p.4)', snippet: '2026 Remote Stipend: $2,400/yr for Tier-A entities.', score: 0.91, selected: true, kind: 'gold' },
+        { id: 'm1', label: 'Card 2 (p.4)', snippet: '2026 remote stipend for full-time staff at Tier-A entities: $2,400/yr.', score: 0.91, selected: true, kind: 'gold' },
         { id: 'm2', label: 'Missing Bridge Doc!', snippet: 'Entity_Tiers.pdf (Berlin = Tier-B) was NEVER retrieved.', score: 0.29, selected: false, kind: 'broken' },
       ],
     },
@@ -85,34 +73,34 @@ const SCENARIOS: Record<DocId, DocScenario> = {
       'no-rag': {
         status: 'fail',
         answer: 'Typical company stipends are around $500 to $1,000 per year.',
-        citation: 'No source (Guessed from 2024 memory)',
-        lesson: 'Without RAG, an LLM takes a closed-book exam and invents plausible guesses.',
+        citation: 'No source supplied',
+        lesson: 'Without retrieval, the model has no handbook to check. Here it guesses a plausible amount.',
       },
       'clean-rag': {
         status: 'pass',
         answer: 'Your 2026 remote office stipend is $2,400 per year for full-time staff.',
         citation: 'Verified: HR_Handbook_2026.pdf (Page 4)',
-        lesson: 'Clean RAG hands the AI the exact index card so it answers accurately with proof.',
+        lesson: 'Retrieval-augmented generation (RAG) gives the model relevant text before it answers. Page 4 supplies both the amount and who qualifies.',
       },
       'bad-chunk': {
         status: 'fail',
         answer: 'The document mentions a 2026 stipend, though no dollar amount is provided.',
         citation: 'Broken chunk boundary sheared the number off',
-        lesson: 'Fixed character cuts split sentences from their answers. Contextual or Late Chunking fixes this.',
+        lesson: 'The first passage ends before the amount. Open Retrieval to see which half was left out.',
         deepDiveTarget: { label: 'Fix This in Chunking Studio', page: 'chunking' },
       },
       'noise-flood': {
         status: 'warn',
         answer: 'The stipend may be $1,000 or paused (confused by outdated 2022 and 2023 drafts).',
         citation: 'Context Rot: 12 noisy chunks drowned Page 4',
-        lesson: 'Stuffing Top-15 chunks hurts attention. A Cross-Encoder Reranker cuts noise down to Top-3.',
+        lesson: 'The old draft outranks the current handbook. Filter by year or rerank the passages before answering.',
         deepDiveTarget: { label: 'Explore Context Rot Lab', page: 'context-rot' },
       },
       'multi-hop': {
         status: 'fail',
         answer: 'Full-time Tier-A staff get $2,400, yet I cannot tell which tier Berlin belongs to.',
         citation: 'Single vector search missed bridge file Entity_Tiers.pdf',
-        lesson: 'One-shot search fails when the answer spans 2 linked documents. GraphRAG and Agents solve this.',
+        lesson: 'The model needs the Berlin tier and the contractor eligibility rule. Neither appears in the retrieved passage.',
         deepDiveTarget: { label: 'Solve With GraphRAG', page: 'graphrag' },
       },
     },
@@ -177,7 +165,7 @@ const SCENARIOS: Record<DocId, DocScenario> = {
         status: 'fail',
         answer: 'Compound-X conflicts with Warfarin, yet I cannot see Patient #402 prescriptions.',
         citation: '2-hop bridge across clinical guide + patient chart failed',
-        lesson: 'Connecting drug rules to patient charts requires GraphRAG or Agentic tool calls.',
+        lesson: 'A drug warning alone cannot tell us which medications this fictional patient takes.',
         deepDiveTarget: { label: 'Explore Agentic Search', page: 'agentic' },
       },
     },
@@ -227,7 +215,7 @@ const SCENARIOS: Record<DocId, DocScenario> = {
         status: 'fail',
         answer: 'submitOrder() looks normal in the retrieved snippet.',
         citation: 'Blind token cut severed the catch/retry block',
-        lesson: 'Code must be split by AST function boundaries, never blind character counts.',
+        lesson: 'The split hides the retry loop. Keeping the whole function together can preserve the error handler.',
         deepDiveTarget: { label: 'Fix This in Chunking Studio', page: 'chunking' },
       },
       'noise-flood': {
@@ -241,7 +229,7 @@ const SCENARIOS: Record<DocId, DocScenario> = {
         status: 'fail',
         answer: 'retryLoop.ts loops on TRANSIENT, yet I cannot trace which file sets READONLY.',
         citation: 'Vector embeddings miss exact symbol imports',
-        lesson: 'For codebases, Agentic ripgrep + AST symbol jumping beats vector DBs.',
+        lesson: 'Follow the caller into redisErrors.ts to find where READONLY becomes TRANSIENT.',
         deepDiveTarget: { label: 'Watch Agentic Code Search', page: 'agentic' },
       },
     },
@@ -256,241 +244,69 @@ export const InteractiveRagSandbox: React.FC<InteractiveRagSandboxProps> = ({ on
   const chunks = scenario.chunksByMode[mode];
   const output = scenario.aiOutput[mode];
   const activeQuestion = mode === 'multi-hop' ? scenario.multiHopQuestion : scenario.question;
+  const [stage,setStage] = useState(3);
+  const selected = chunks.filter(c=>c.selected);
+  const success = output.status==='pass';
+  const skipped = mode==='no-rag';
+  const modes = [
+    ['clean-rag','Clean RAG',CheckCircle2],['no-rag','No RAG',Unplug],
+    ['bad-chunk','Split evidence',Scissors],['noise-flood','Extra noise',Layers],['multi-hop','Missing link',Network]
+  ] as const;
+  const sources = [['policy','Policy PDF',FileText],['medical','Medical guide',Stethoscope],['code','Codebase',Code2]] as const;
+  const labels = ['Question','Retrieval','AI model','Answer'];
+  const result = success?'Grounded':output.status==='warn'?'Conflicting':'Unsupported';
+  const notes = ['User input',skipped?'Skipped':mode==='bad-chunk'?'Cut short':mode==='multi-hop'?'Incomplete':mode==='noise-flood'?'Mixed results':'Best match',
+    skipped?'Memory only':`${selected.length} passage${selected.length===1?'':'s'} supplied`,result];
 
-  return (
-    <div className="space-y-6">
-      <StudioPageHeader
-        stepBadge="Module 01 (Start Here)"
-        title="How RAG Works: Live Open-Book Playground"
-        oneLiner="Pick a real document below, turn RAG on or off, then flip sabotage switches to watch exactly how and why real RAG systems fail."
-        analogy="Think of RAG as an Open-Book Exam with a fast Librarian. Without RAG, the AI takes a closed-book test from old memory and guesses. With RAG, a librarian pulls the exact 2 relevant index cards and hands them to the AI right before it answers."
-        accent="blue"
-        rightSlot={
-          <SegmentedControl
-            layoutId="sandbox-doc"
-            value={docId}
-            onChange={setDocId}
-            accent="ink"
-            size="sm"
-            options={[
-              { id: 'policy', label: 'Policy PDF' },
-              { id: 'medical', label: 'Medical Guide' },
-              { id: 'code', label: 'Codebase' },
-            ]}
-          />
-        }
-      />
-
-      {/* Interactive Experiment Control Strip */}
-      <div className="studio-card p-4 bg-[var(--bg-subtle)]/65 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          Run Live Experiment (Compare Healthy vs Broken)
-        </div>
-        <SegmentedControl
-          layoutId="sandbox-mode"
-          value={mode}
-          onChange={setMode}
-          accent={
-            mode === 'clean-rag' ? 'emerald' : mode === 'no-rag' ? 'ink' : 'crimson'
-          }
-          size="sm"
-          options={[
-            { id: 'no-rag', label: '1. No RAG (Closed Book)' },
-            { id: 'clean-rag', label: '2. Clean RAG' },
-            { id: 'bad-chunk', label: 'Break Chunking' },
-            { id: 'noise-flood', label: 'Flood Noise' },
-            { id: 'multi-hop', label: '2-Hop Trap' },
-          ]}
-        />
-      </div>
-
-      {/* LIVE 3-COLUMN VISUAL CONVEYOR (Document -> Librarian Search -> AI Answer) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Column 1: Document + User Question (3 cols) */}
-        <div className="lg:col-span-3 studio-card p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-[var(--text-muted)]">
-              <FileText className="w-4 h-4 text-blue-600" />
-              1. Source &amp; Question
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)]">
-              <div className="text-xs font-mono text-[var(--text-muted)]">PRIVATE FILE</div>
-              <div className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
-                {scenario.fileName}
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-blue-500/8 border border-blue-500/25">
-              <div className="text-xs font-mono font-bold text-blue-700 dark:text-blue-300">
-                USER ASKS
-              </div>
-              <div className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] mt-1 leading-snug">
-                {activeQuestion}
-              </div>
-            </div>
-          </div>
-
-          <div className="text-xs text-[var(--text-muted)] pt-3 border-t border-[var(--border-color)]">
-            Status:{' '}
-            <strong className="text-[var(--text-primary)]">
-              {mode === 'no-rag'
-                ? 'Bypassed (Closed-Book)'
-                : mode === 'clean-rag'
-                ? 'Healthy Open-Book Flow'
-                : 'Failure Injected'}
-            </strong>
-          </div>
-        </div>
-
-        {/* Column 2: The Librarian (Chunks & Vector Match) (5 cols) */}
-        <div className="lg:col-span-5 studio-card p-5 studio-canvas flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-[var(--text-muted)]">
-                <Search className="w-4 h-4 text-violet-600" />
-                2. Librarian Index Cards (Retrieval)
-              </div>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)]">
-                {mode === 'no-rag' ? 'OFF' : `${chunks.filter((c) => c.selected).length} Sent to AI`}
-              </span>
-            </div>
-
-            <motion.div
-              key={`${docId}-${mode}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22 }}
-              className="space-y-2.5"
-            >
-              {chunks.map((chunk) => {
-                const border =
-                  chunk.kind === 'gold'
-                    ? 'border-emerald-500 bg-emerald-500/8'
-                    : chunk.kind === 'broken'
-                    ? 'border-rose-500 bg-rose-500/8'
-                    : chunk.kind === 'noise'
-                    ? 'border-amber-500 bg-amber-500/8'
-                    : 'border-[var(--border-color)] bg-[var(--bg-card)] opacity-65';
-
-                return (
-                  <div
-                    key={chunk.id}
-                    className={`p-3 rounded-xl border-2 transition-all ${border}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-[var(--text-primary)]">
-                        {chunk.label}
-                      </span>
-                      {chunk.score > 0 && (
-                        <span
-                          className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded ${
-                            chunk.selected
-                              ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
-                              : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
-                          }`}
-                        >
-                          Match {Math.round(chunk.score * 100)}%
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm font-mono text-[var(--text-primary)] leading-snug">
-                      {chunk.snippet}
-                    </p>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </div>
-
-          <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5 pt-2">
-            <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-            <span>Highlighted cards become the AI open-book cheat sheet.</span>
-          </div>
-        </div>
-
-        {/* Column 3: LLM Grounded Output & Lesson (4 cols) */}
-        <motion.div
-          key={`out-${docId}-${mode}`}
-          initial={{ opacity: 0, x: 8 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.22 }}
-          className={`lg:col-span-4 studio-card p-5 border-2 flex flex-col justify-between gap-4 ${
-            output.status === 'pass'
-              ? 'border-emerald-600/60'
-              : output.status === 'warn'
-              ? 'border-amber-500/70'
-              : 'border-rose-600/60'
-          }`}
-        >
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-[var(--text-muted)]">
-                <Cpu className="w-4 h-4 text-[var(--text-primary)]" />
-                3. AI Output
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold text-white ${
-                  output.status === 'pass'
-                    ? 'bg-emerald-600'
-                    : output.status === 'warn'
-                    ? 'bg-amber-600'
-                    : 'bg-rose-600'
-                }`}
-              >
-                {output.status === 'pass' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                ) : output.status === 'warn' ? (
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                ) : (
-                  <XCircle className="w-3.5 h-3.5" />
-                )}
-                {output.status === 'pass'
-                  ? 'GROUNDED'
-                  : output.status === 'warn'
-                  ? 'CONFUSED'
-                  : 'FAILED'}
-              </span>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)]">
-              <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
-                {output.answer}
-              </p>
-              <div className="mt-2 pt-2 border-t border-[var(--border-color)] text-xs font-mono text-[var(--text-muted)]">
-                {output.citation}
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-blue-500/6 border border-blue-500/20">
-              <div className="text-[11px] font-mono font-bold uppercase text-blue-700 dark:text-blue-300 mb-1 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" /> Why This Happened
-              </div>
-              <p className="text-sm font-medium text-[var(--text-primary)]">{output.lesson}</p>
-            </div>
-          </div>
-
-          {output.deepDiveTarget ? (
-            <button
-              type="button"
-              onClick={() => onNavigate(output.deepDiveTarget!.page)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-bold cursor-pointer hover:opacity-90 transition-opacity"
-            >
-              {output.deepDiveTarget.label}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onNavigate('overview')}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-bold cursor-pointer hover:opacity-90 transition-opacity"
-            >
-              See the Full Interactive Map
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </motion.div>
+  return <div className="sandbox">
+    <div className="lab-top">
+      <div><span className="eyebrow">Module 01 / 13</span>
+        <h1>RAG Playground</h1></div>
+      <div className="sources" role="group" aria-label="Example source">
+        {sources.map(([id,name,Icon])=><button key={id} aria-pressed={docId===id}
+          onClick={()=>setDocId(id)}><Icon/>{name}</button>)}
       </div>
     </div>
-  );
+    <section className="board" aria-label="Retrieval-augmented generation simulation">
+      <div className="experiments" role="group" aria-label="Experiment">
+        {modes.map(([id,name,Icon])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
+          <Icon/>{name}</button>)}
+      </div>
+      <div className="flow">
+        <div className="query"><MessageCircleQuestion/>{activeQuestion}</div>
+        <div className="stages">
+          {labels.map((name,i)=><button key={name} aria-pressed={stage===i}
+            onClick={()=>setStage(i)} className={skipped&&i===1?'offline':''}>
+            <StageArt step={i} failed={!success && i===3} skipped={skipped && i===1}/>
+            <strong>{name}</strong><small>{notes[i]}</small>
+            {i!==3 && <span className="wire"><ArrowRight/></span>}
+          </button>)}
+        </div>
+      </div>
+      <div className="inspector" aria-live="polite">
+        {stage===0 && <div><b>Search in {scenario.fileName}</b><p>{activeQuestion}</p></div>}
+        {stage===1 && <div className="matches">{chunks.map(c=><div key={c.id}>
+          <b>{c.label} {c.selected && ' · Sent to AI'}</b>
+          {!skipped && <div className="score">Match <meter aria-label="Similarity" value={c.score}/>{Math.round(100*c.score)}%</div>}
+          <p>{c.snippet}</p></div>)}</div>}
+        {stage===2 && <div><b>Model input</b><p>{activeQuestion}</p>
+          {selected.map(c=><blockquote key={c.id}>{c.snippet}</blockquote>)}
+          {skipped && <p>No passages supplied</p>}</div>}
+        {stage===3 && <div className="comparison">
+          <div><b><FileText/>Retrieved evidence</b>
+            {selected.length ? selected.map(c=><p key={c.id}>{c.snippet}</p>) : <p>No document searched.</p>}
+            <small>{scenario.fileName}</small>
+          </div>
+          <div className={success?'grounded':'warning'}>
+            <b><Sparkles/>AI answer <span>{success?<CheckCircle2/>:<AlertTriangle/>}{result}</span></b>
+            <p>{output.answer}</p><small>{output.citation}</small>
+          </div></div>}
+      </div>
+    </section>
+    <details className="lesson"><summary><ChevronDown/>Why this happens
+      <small>Simulated {docId==='medical'?'· Fictional drug, no medical advice':'examples'}</small></summary>
+      <p>{output.lesson}</p>
+      {output.deepDiveTarget && <button onClick={()=>onNavigate(output.deepDiveTarget!.page)}>{output.deepDiveTarget.label}<ArrowRight/></button>}
+    </details>
+  </div>
 };

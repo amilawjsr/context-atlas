@@ -50,7 +50,7 @@ interface PageDef {
 }
 
 const PAGES: PageDef[] = [
-  { id: 'basics', num: '01', title: 'Live RAG Playground', phase: '1. Start Here', icon: PlayCircle },
+  { id: 'basics', num: '01', title: 'RAG Playground', phase: '1. Start Here', icon: PlayCircle },
   { id: 'overview', num: '02', title: 'Interactive Map', phase: '1. Start Here', icon: Map },
   { id: 'pipeline', num: '03', title: '7-Stage Cascade', phase: '2. Core Retrieval', icon: Workflow },
   { id: 'chunking', num: '04', title: 'Chunking Studio', phase: '2. Core Retrieval', icon: Scissors },
@@ -114,7 +114,7 @@ export default function App() {
     setPage(target);
     setVisited((prev) => new Set(prev).add(target));
     setDrawerOpen(false);
-    window.history.replaceState(null, '', `#/${target}`);
+    if (page !== target) window.history.pushState(null, '', `#/${target}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -166,11 +166,11 @@ export default function App() {
   };
 
   const renderNavList = () => (
-    <div className="space-y-5">
+    <div className="chapters space-y-5">
       {PHASES.map((phase) => (
         <div key={phase}>
           <div className="px-2.5 mb-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            {phase}
+            {phase.slice(3)}
           </div>
           <div className="space-y-0.5">
             {PAGES.filter((p) => p.phase === phase).map((p) => {
@@ -179,7 +179,7 @@ export default function App() {
               const seen = visited.has(p.id);
               return (
                 <button
-                  key={p.id}
+                  key={p.id} aria-current={active ? "page" : undefined}
                   type="button"
                   onClick={() => navigate(p.id)}
                   className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-[13.5px] transition-all cursor-pointer ${
@@ -204,7 +204,7 @@ export default function App() {
     </div>
   );
 
-  const progressPct = Math.round(((currentIdx + 1) / PAGES.length) * 100);
+  const progressPct = Math.round((visited.size / PAGES.length) * 100);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
@@ -219,7 +219,7 @@ export default function App() {
               aria-label="Open chapters menu"
             >
               <Menu className="w-4 h-4" />
-              <span>Menu</span>
+
             </button>
             <ContextAtlasLogo size={32} onClick={() => navigate('basics')} />
           </div>
@@ -258,7 +258,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLargeText((v) => !v)}
-              className={`hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${
                 largeText
                   ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-strong)]'
                   : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-color)]'
@@ -267,7 +267,7 @@ export default function App() {
               title="Toggle larger text"
             >
               <Type className="w-3.5 h-3.5" />
-              <span>{largeText ? 'A+' : 'A'}</span>
+              <span className="hidden sm:inline">{largeText ? 'A+' : 'A'}</span>
             </button>
 
             <button
@@ -368,7 +368,7 @@ export default function App() {
                   <span>{prevPage.title}</span>
                 </button>
               ) : (
-                <div className="text-xs font-mono text-[var(--text-muted)]">
+                <div className="hidden sm:block text-xs font-mono text-[var(--text-muted)]">
                   Use Left / Right arrow keys to step through modules
                 </div>
               )}

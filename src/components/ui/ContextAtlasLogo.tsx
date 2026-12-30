@@ -27,7 +27,7 @@ export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
         style={{ width: size, height: size }}
       >
         <svg viewBox="0 0 64 64" className="w-full h-full" fill="none">
-          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A0A" />
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#512beb" />
           <polygon
             points="32,11 51,26 32,41 13,26"
             fill="#FFFFFF"
@@ -40,12 +40,12 @@ export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
             points="32,23 48,36 32,51 16,36"
             fill="#2563EB"
             fillOpacity="0.35"
-            stroke="#60A5FA"
+            stroke="#c8baff"
             strokeWidth="2.4"
             strokeLinejoin="round"
           />
           <circle cx="32" cy="11" r="3" fill="#FFFFFF" />
-          <circle cx="32" cy="51" r="3" fill="#60A5FA" />
+          <circle cx="32" cy="51" r="3" fill="#c8baff" />
           <circle cx="32" cy="31" r="3.8" fill="#FFFFFF" />
         </svg>
       </motion.div>

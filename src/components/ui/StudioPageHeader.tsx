@@ -37,23 +37,19 @@ export const StudioPageHeader: React.FC<StudioPageHeaderProps> = ({
           <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
             {title}
           </h1>
-          <p className="mt-1.5 text-base text-[var(--text-secondary)] max-w-3xl">
-            {oneLiner}
-          </p>
+          <p className="mt-1.5 text-base text-[var(--text-secondary)] max-w-3xl">{oneLiner}</p>
         </div>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
 
       {analogy && (
-        <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-blue-500/6 border border-blue-500/20">
-          <Lightbulb className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-          <p className="text-sm sm:text-[15px] text-[var(--text-primary)] leading-snug">
-            <span className="font-bold text-blue-700 dark:text-blue-300 mr-1.5">
-              Real-World Analogy:
-            </span>
-            {analogy}
-          </p>
-        </div>
+        <details className="lesson">
+          <summary>
+            <Lightbulb className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+            See the analogy
+          </summary>
+          <p>{analogy}</p>
+        </details>
       )}
     </div>
   );
