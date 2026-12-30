@@ -150,13 +150,12 @@ export default function App() {
         <div className="max-w-[1260px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <ContextAtlasLogo size={30} onClick={() => navigate('basics')} />
 
-          {/* Desktop 4-Step Primary Navigation */}
+          {/* Desktop 3-Step Core Visual Navigation */}
           <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)]">
             {[
-              { id: 'basics' as const, label: '1. Story', icon: PlayCircle },
-              { id: 'overview' as const, label: '2. Live Map', icon: Map },
+              { id: 'basics' as const, label: '1. Visual Story', icon: PlayCircle },
+              { id: 'overview' as const, label: '2. Pipeline Map', icon: Map },
               { id: 'compare' as const, label: '3. Myths & Compare', icon: Flame },
-              { id: 'papers' as const, label: '4. Papers', icon: BookOpen },
             ].map((item) => {
               const Icon = item.icon;
               const active = topSection === item.id;
@@ -213,13 +212,12 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Clean 4-Tab Bar (Zero Hidden Menus, Zero Overflow!) */}
-        <nav className="md:hidden border-t border-[var(--border-color)] px-2 py-1.5 grid grid-cols-4 gap-1 bg-[var(--bg-page)]">
+        {/* Mobile Clean 3-Tab Bar (Zero Hidden Menus, Zero Overflow!) */}
+        <nav className="md:hidden border-t border-[var(--border-color)] px-2 py-1.5 grid grid-cols-3 gap-1.5 bg-[var(--bg-page)]">
           {[
             { id: 'basics' as const, label: '1. Story' },
             { id: 'overview' as const, label: '2. Map' },
             { id: 'compare' as const, label: '3. Myths' },
-            { id: 'papers' as const, label: '4. Papers' },
           ].map((item) => {
             const active = topSection === item.id;
             return (
@@ -305,9 +303,19 @@ export default function App() {
             <div />
           )}
 
-          <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
-            {journeyIdx + 1} / {JOURNEY_ORDER.length}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
+              {journeyIdx + 1} / {JOURNEY_ORDER.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate('papers')}
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Research Papers</span>
+            </button>
+          </div>
 
           {nextStep ? (
             <button
