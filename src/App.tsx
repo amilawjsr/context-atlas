@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { PROJECT_LINKS } from './config/links';
 import { ContextAtlasLogo } from './components/ui/ContextAtlasLogo';
-import { VisualStoryGuide } from './components/labs/VisualStoryGuide';
+import { ParticleStoryExperience } from './components/labs/ParticleStoryExperience';
 import { PageId, ReactFlowAtlasMap } from './components/labs/ReactFlowAtlasMap';
 import { PipelineCascadeLab } from './components/labs/PipelineCascadeLab';
 import { ChunkingLab } from './components/labs/ChunkingLab';
@@ -116,7 +116,7 @@ export default function App() {
   const renderPage = () => {
     switch (page) {
       case 'basics':
-        return <VisualStoryGuide onNavigate={navigate} />;
+        return <ParticleStoryExperience onNavigate={navigate} />;
       case 'overview':
         return <ReactFlowAtlasMap onNavigate={navigate} />;
       case 'chunking':
@@ -272,7 +272,7 @@ export default function App() {
       </header>
 
       {/* CLEAN CENTERED STUDIO CANVAS */}
-      <main className="flex-1 w-full max-w-[1220px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className={`flex-1 w-full max-w-[1220px] mx-auto px-3 sm:px-6 ${page === 'basics' ? 'py-3 sm:py-4' : 'py-6 sm:py-8'}`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={page}
@@ -286,59 +286,61 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* CLEAN SOLID BOTTOM STEPPER */}
-      <footer className="mt-6 border-t border-[var(--border-color)] bg-[var(--bg-page)]">
-        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-3">
-          {prevStep ? (
-            <button
-              type="button"
-              onClick={() => navigate(prevStep.id)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-color)] text-sm font-semibold text-[var(--text-primary)] cursor-pointer transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">{prevStep.label}</span>
-              <span className="sm:hidden">Prev</span>
-            </button>
-          ) : (
-            <div />
-          )}
+      {/* CLEAN SOLID BOTTOM STEPPER (Hidden on Particle Story so it fits cleanly in one viewport) */}
+      {page !== 'basics' && (
+        <footer className="mt-6 border-t border-[var(--border-color)] bg-[var(--bg-page)]">
+          <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-3">
+            {prevStep ? (
+              <button
+                type="button"
+                onClick={() => navigate(prevStep.id)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-color)] text-sm font-semibold text-[var(--text-primary)] cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">{prevStep.label}</span>
+                <span className="sm:hidden">Prev</span>
+              </button>
+            ) : (
+              <div />
+            )}
 
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
-              {journeyIdx + 1} / {JOURNEY_ORDER.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate('papers')}
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Research Papers</span>
-            </button>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
+                {journeyIdx + 1} / {JOURNEY_ORDER.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate('papers')}
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Research Papers</span>
+              </button>
+            </div>
+
+            {nextStep ? (
+              <button
+                type="button"
+                onClick={() => navigate(nextStep.id)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 text-sm font-semibold cursor-pointer transition-opacity"
+              >
+                <span className="hidden sm:inline">Next: {nextStep.label}</span>
+                <span className="sm:hidden">Next</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('basics')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold cursor-pointer transition-colors"
+              >
+                <span>Start Over</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
-
-          {nextStep ? (
-            <button
-              type="button"
-              onClick={() => navigate(nextStep.id)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 text-sm font-semibold cursor-pointer transition-opacity"
-            >
-              <span className="hidden sm:inline">Next: {nextStep.label}</span>
-              <span className="sm:hidden">Next</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => navigate('basics')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold cursor-pointer transition-colors"
-            >
-              <span>Start Over</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }
