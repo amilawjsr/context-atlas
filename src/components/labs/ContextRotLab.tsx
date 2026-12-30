@@ -81,6 +81,7 @@ export const ContextRotLab: React.FC = () => {
         stepBadge="Module 07"
         title="Context Windows, Attention Troughs & Context Rot"
         oneLiner="Drag the gold needle across the token ribbon, flood distractors, and watch effective reasoning collapse."
+        analogy="Reading a 1-page cheat sheet is effortless. Finding one whispered rule buried in the middle of a 300-page legal contract while 15 look-alike decoy paragraphs shout at you is Context Rot."
         accent="crimson"
         rightSlot={
           <SegmentedControl

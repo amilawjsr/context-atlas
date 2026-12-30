@@ -62,6 +62,7 @@ export const PipelineCascadeLab: React.FC = () => {
         stepBadge="Module 03"
         title="The 7-Stage Pipeline & Failure Cascade"
         oneLiner="Errors multiply across every hop. Tune any stage slider or switch presets to watch signal survive or collapse."
+        analogy="Imagine passing a secret message across 7 rooms in a game of Telephone: even if each person gets 85% right, by room 7 only 24% of the original truth survives."
         accent="blue"
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">

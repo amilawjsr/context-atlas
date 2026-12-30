@@ -8,7 +8,7 @@ interface ContextAtlasLogoProps {
 }
 
 export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
-  size = 38,
+  size = 34,
   showWordmark = true,
   onClick,
 }) => {
@@ -16,7 +16,7 @@ export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex items-center gap-3 text-left focus:outline-none cursor-pointer"
+      className="group inline-flex items-center gap-2.5 text-left focus:outline-none cursor-pointer"
       aria-label="Context Atlas Home"
     >
       <motion.div
@@ -27,38 +27,36 @@ export const ContextAtlasLogo: React.FC<ContextAtlasLogoProps> = ({
         style={{ width: size, height: size }}
       >
         <svg viewBox="0 0 64 64" className="w-full h-full" fill="none">
-          <rect x="2" y="2" width="60" height="60" rx="14" fill="#09090B" />
-          <circle cx="32" cy="32" r="20" stroke="#FFFFFF" strokeOpacity="0.24" strokeWidth="1.5" strokeDasharray="3 3" />
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A0A" />
           <polygon
-            points="32,10 52,26 32,42 12,26"
+            points="32,11 51,26 32,41 13,26"
             fill="#FFFFFF"
-            fillOpacity="0.12"
+            fillOpacity="0.14"
             stroke="#FFFFFF"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeLinejoin="round"
           />
           <polygon
-            points="32,22 48,36 32,52 16,36"
+            points="32,23 48,36 32,51 16,36"
             fill="#2563EB"
-            fillOpacity="0.32"
+            fillOpacity="0.35"
             stroke="#60A5FA"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeLinejoin="round"
           />
-          <line x1="32" y1="10" x2="32" y2="52" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.5" />
-          <circle cx="32" cy="10" r="3" fill="#FFFFFF" />
-          <circle cx="32" cy="52" r="3" fill="#60A5FA" />
-          <circle cx="32" cy="31" r="4" fill="#FFFFFF" />
+          <circle cx="32" cy="11" r="3" fill="#FFFFFF" />
+          <circle cx="32" cy="51" r="3" fill="#60A5FA" />
+          <circle cx="32" cy="31" r="3.8" fill="#FFFFFF" />
         </svg>
       </motion.div>
 
       {showWordmark && (
         <div className="leading-none">
-          <div className="font-display font-extrabold text-[21px] tracking-tight text-[var(--text-primary)]">
+          <div className="font-display font-extrabold text-[17px] tracking-tight text-[var(--text-primary)]">
             Context Atlas
           </div>
-          <div className="text-[11px] font-mono font-medium text-[var(--text-muted)] mt-0.5 hidden sm:block">
-            Visual Guide to RAG &amp; Agentic AI
+          <div className="text-[11px] font-medium text-[var(--text-muted)] mt-0.5 hidden sm:block">
+            RAG &amp; Agentic AI Field Guide
           </div>
         </div>
       )}

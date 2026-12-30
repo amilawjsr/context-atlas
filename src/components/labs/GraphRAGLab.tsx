@@ -98,6 +98,7 @@ export const GraphRAGLab: React.FC = () => {
         stepBadge="Module 06"
         title="GraphRAG Architecture & Brutal Failure Modes"
         oneLiner="Compare graph traversal engines, then flip the fault switchboard to break entity resolution, hubs, and Cypher."
+        analogy="Think of a detective's red-string evidence board: Vector Search only finds sticky notes with similar words, while GraphRAG follows the red string across 3 separate clues. A Supernode is tying 40,000 strings to one pin until the board collapses."
         accent="violet"
         rightSlot={
           <SegmentedControl
