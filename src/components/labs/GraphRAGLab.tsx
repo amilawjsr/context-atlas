@@ -95,7 +95,7 @@ export const GraphRAGLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 04"
+        stepBadge="Module 06"
         title="GraphRAG Architecture & Brutal Failure Modes"
         oneLiner="Compare graph traversal engines, then flip the fault switchboard to break entity resolution, hubs, and Cypher."
         accent="violet"

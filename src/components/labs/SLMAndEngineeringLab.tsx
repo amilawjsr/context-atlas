@@ -160,7 +160,7 @@ export const SLMAndEngineeringLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 08"
+        stepBadge="Module 11"
         title="SLMs in the Stack & Hard Production Systems"
         oneLiner="Assign Small vs Frontier models per stage, then switch to the 6 brutal enterprise engineering barriers."
         accent="amber"

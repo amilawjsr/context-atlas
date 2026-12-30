@@ -90,7 +90,7 @@ export const MythBusterStudio: React.FC = () => {
   return (
     <div className="space-y-4">
       <StudioPageHeader
-        stepBadge="Studio 09"
+        stepBadge="Module 10"
         title="Community Myth-Busting Visual Arena"
         oneLiner="Flip between viral industry myths and first-principles engineering truth across 7 core battlegrounds."
         accent="crimson"

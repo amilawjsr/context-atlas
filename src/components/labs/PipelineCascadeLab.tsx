@@ -59,7 +59,7 @@ export const PipelineCascadeLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 01"
+        stepBadge="Module 03"
         title="The 7-Stage Pipeline & Failure Cascade"
         oneLiner="Errors multiply across every hop. Tune any stage slider or switch presets to watch signal survive or collapse."
         accent="blue"

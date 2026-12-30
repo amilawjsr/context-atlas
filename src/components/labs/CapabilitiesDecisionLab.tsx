@@ -70,7 +70,7 @@ export const CapabilitiesDecisionLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 10"
+        stepBadge="Module 12"
         title="Capabilities Matrix & Stack Builder"
         oneLiner="Dial in your real constraints to generate a clean target stack, or inspect hard RAG boundaries."
         accent="emerald"

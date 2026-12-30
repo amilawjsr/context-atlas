@@ -50,7 +50,7 @@ export const TaxonomyExplorer: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 07"
+        stepBadge="Module 09"
         title="The Complete 23-Technique RAG Taxonomy"
         oneLiner="Click any node on the constellation map to inspect its execution flow, tradeoffs, and fatal flaw."
         accent="blue"
