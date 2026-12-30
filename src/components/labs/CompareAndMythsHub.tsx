@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Flame, Layers, ShieldCheck } from 'lucide-react';
 import { MythBusterStudio } from './MythBusterStudio';
 import { TaxonomyExplorer } from './TaxonomyExplorer';
@@ -7,14 +7,14 @@ import { CapabilitiesDecisionLab } from './CapabilitiesDecisionLab';
 type CompareTab = 'myths' | 'taxonomy' | 'capabilities';
 
 interface CompareAndMythsHubProps {
-  initialTab?: CompareTab;
+  tab: CompareTab;
+  onNavigate: (tab: CompareTab) => void;
 }
 
 export const CompareAndMythsHub: React.FC<CompareAndMythsHubProps> = ({
-  initialTab = 'myths',
+  tab,
+  onNavigate,
 }) => {
-  const [tab, setTab] = useState<CompareTab>(initialTab);
-
   return (
     <div className="space-y-6">
       {/* Clean 3-Tab Visual Switcher */}
@@ -30,7 +30,8 @@ export const CompareAndMythsHub: React.FC<CompareAndMythsHubProps> = ({
             <button
               key={item.id}
               type="button"
-              onClick={() => setTab(item.id)}
+              aria-pressed={active}
+              onClick={() => onNavigate(item.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 active
                   ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
