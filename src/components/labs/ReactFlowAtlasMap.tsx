@@ -223,26 +223,28 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
   const [playingStep, setPlayingStep] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
+  const activeStages = useMemo(() => STAGE_SEEDS.filter((s) => s.traces.includes(trace)), [trace]);
+  const steps = useMemo(() => [...new Set(activeStages.map((s) => s.stepNum))], [activeStages]);
+  const caption = trace === 'naive' && playingStep === 2
+    ? 'Step 2 (Vector search): Search permitted documents only. Skip reranking and send matches directly to Step 4.'
+    : TOUR_CAPTIONS[playingStep];
+
   useEffect(() => {
     if (!isPlaying) return;
     const timer = window.setTimeout(() => {
-      setPlayingStep((s) => {
-        if (s >= 5) {
-          setIsPlaying(false);
-          return 0;
-        }
-        return s + 1;
-      });
+      const next = steps[steps.indexOf(playingStep) + 1];
+      if (next === undefined) setIsPlaying(false);
+      setPlayingStep(next ?? 0);
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, playingStep]);
+  }, [isPlaying, playingStep, steps]);
 
   const togglePlay = () => {
     if (isPlaying) {
       setIsPlaying(false);
       setPlayingStep(0);
     } else {
-      setPlayingStep(1);
+      setPlayingStep(steps[0]);
       setIsPlaying(true);
     }
   };
@@ -306,7 +308,7 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
       }));
   }, [trace]);
 
-  const activeMobileStages = STAGE_SEEDS.filter((s) => s.traces.includes(trace));
+
 
   return (
     <div className="space-y-5">
@@ -361,18 +363,19 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
               isPlaying ? 'bg-blue-600 animate-ping' : 'bg-emerald-600'
             }`}
           />
-          <span>
+          <span aria-live="polite">
             {playingStep > 0
-              ? TOUR_CAPTIONS[playingStep]
+              ? caption
               : 'Tap "Animate Query" to watch data flow Step 1 to Step 5, or click any stage box to test it.'}
           </span>
         </div>
 
         {/* Stepper dots for quick spotlighting */}
         <div className="flex items-center gap-1">
-          {[1, 2, 3, 4, 5].map((n) => (
+          {steps.map((n) => (
             <button
               key={n}
+              aria-pressed={playingStep === n}
               type="button"
               onClick={() => {
                 setIsPlaying(false);
@@ -424,12 +427,13 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
       {/* Mobile Effortless Vertical Step Flow */}
       {mobileView === 'flow' && (
         <div className="flex flex-col items-center gap-1.5 md:hidden">
-          {activeMobileStages.map((st, idx) => (
+          {activeStages.map((st, idx) => (
             <React.Fragment key={st.id}>
               <button
                 type="button"
+                aria-current={playingStep === st.stepNum ? 'step' : undefined}
                 onClick={() => onNavigate(st.id)}
-                className="w-full p-4 rounded-2xl bg-[var(--bg-card)] border-2 text-left flex items-center justify-between gap-3 cursor-pointer"
+                className="aria-[current=step]:ring-4 aria-[current=step]:ring-blue-500/30 w-full p-4 rounded-2xl bg-[var(--bg-card)] border-2 text-left flex items-center justify-between gap-3 cursor-pointer"
                 style={{ borderColor: st.color }}
               >
                 <div>
@@ -444,7 +448,7 @@ export const ReactFlowAtlasMap: React.FC<ReactFlowAtlasMapProps> = ({ onNavigate
                 </div>
                 <ArrowRight className="w-5 h-5 shrink-0" style={{ color: st.color }} />
               </button>
-              {idx < activeMobileStages.length - 1 && (
+              {idx < activeStages.length - 1 && (
                 <ArrowDown className="w-4 h-4 text-[var(--text-muted)]" />
               )}
             </React.Fragment>

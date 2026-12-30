@@ -88,7 +88,7 @@ export default function App() {
 
   const navigate = (target: PageId) => {
     setPage(target);
-    window.history.replaceState(null, '', `#/${target}`);
+    if (page !== target) window.history.pushState(null, '', `#/${target}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -135,11 +135,9 @@ export default function App() {
         return <PipelineCascadeLab />;
       case 'compare':
       case 'myths':
-        return <CompareAndMythsHub initialTab="myths" />;
       case 'taxonomy':
-        return <CompareAndMythsHub initialTab="taxonomy" />;
       case 'capabilities':
-        return <CompareAndMythsHub initialTab="capabilities" />;
+        return <CompareAndMythsHub tab={page === 'compare' ? 'myths' : page} onNavigate={navigate} />;
       case 'papers':
         return <ResearchPapersAtlas />;
     }
