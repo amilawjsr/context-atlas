@@ -196,7 +196,7 @@ export const AgenticSearchLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 06"
+        stepBadge="Module 08"
         title="Agentic Search & Iterative Self-Correction"
         oneLiner="Watch the live control graph execute real queries across Static RAG, CRAG, and Agentic tool loops."
         accent="emerald"

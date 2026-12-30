@@ -78,7 +78,7 @@ export const ContextRotLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 05"
+        stepBadge="Module 07"
         title="Context Windows, Attention Troughs & Context Rot"
         oneLiner="Drag the gold needle across the token ribbon, flood distractors, and watch effective reasoning collapse."
         accent="crimson"

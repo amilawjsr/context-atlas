@@ -1,18 +1,26 @@
 # Context Atlas
 
-**A futuristic, pan-and-zoom interactive visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
+**A high-contrast, first-principles interactive visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
 
 Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.github.io/context-atlas/)**
 
 ---
 
-## Features
+## Structured 13-Module Interactive Learning Path
 
-- **Huge Interactive Pan & Zoom Universe Map (`00`):** Drag to pan, scroll or pinch to zoom, fly to architectural zones, trace live signal conduits across Naive RAG, Hybrid + GraphRAG, and Agentic Search, and click any node to launch its studio.
-- **Visual Myth-Busting Arena (`09`):** Animated visual dissections of the 7 biggest community myths in RAG and long-context AI.
-- **11 Dedicated Interactive Studios:** 7-Stage Cascade, Chunking Studio, Latent Space & ANN Canvas, GraphRAG & Failure Switchboard, Context Rot Lab, Agentic Search Control Graph, 23-Technique Taxonomy Constellation, SLMs & Hard Systems, Myth-Busting Arena, Capabilities & Stack Builder, and Research Paper Atlas.
-- **Futuristic Glass Navigation:** Floating orbital command bar with GitHub Star button, PayPal donation link, mobile touch swipe gestures, and Obsidian Dark / Light Studio toggle.
-- **Typography:** Powered by Satoshi, General Sans, and JetBrains Mono.
+1. **How RAG Works (Start Here):** Dummy-friendly 6-step animated walkthrough starting from a single PDF document to a cited LLM answer, then showing where naive RAG cracks.
+2. **Big Picture Atlas Map:** Interactive pan-and-zoom map of all modules with dedicated non-overlapping toolbar controls and live signal conduits.
+3. **7-Stage Failure Cascade:** Multiplicative reliability decay simulator.
+4. **Chunking Studio:** Live visual comparison of Fixed, Recursive, Semantic, Parent-Child, Contextual Retrieval, and Late Chunking.
+5. **Embeddings & ANN Space:** Animated HTML5 Canvas visualizing anisotropy, domain shift, Hybrid RRF, ColBERT MaxSim, and vector quantization.
+6. **GraphRAG & Limits:** Leiden communities, HippoRAG 2 PPR, LightRAG, plus live Fault Switchboard (Entity Split, Supernode Explosion, Cypher Drift, Graph DB Limits).
+7. **Context Rot Lab:** Interactive token ribbon, Lost in the Middle U-curve, RULER effective window, and KV-cache physics.
+8. **Agentic Search Studio:** Animated control flow graph stepping through Static RAG, CRAG, and Agentic tool loops.
+9. **All 23 Techniques Taxonomy:** Filterable constellation map across 6 architectural families.
+10. **Myth-Busting Arena:** Visual dissections of 7 major RAG and long-context myths.
+11. **SLMs & Hard Systems:** Interactive SLM vs Frontier router and 6 enterprise barriers (ACLs, CDC, Dirty PDFs, p99 latency, eval drift, prompt injection).
+12. **Can / Cannot & Stack Builder:** Interactive architecture recommender and honest capability matrix.
+13. **Research Paper Atlas:** 16 landmark papers from 2020 to 2026.
 
 ## Local Development
 

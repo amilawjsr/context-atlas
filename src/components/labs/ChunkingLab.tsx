@@ -212,7 +212,7 @@ export const ChunkingLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 02"
+        stepBadge="Module 04"
         title="Chunking Studio: Watch Documents Fracture or Heal"
         oneLiner="Test Query: What was Helix Cloud's Q3 2025 gross margin? Switch strategies to see how slicing alters meaning."
         accent="violet"

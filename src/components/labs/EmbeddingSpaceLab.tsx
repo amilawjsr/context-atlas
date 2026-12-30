@@ -262,7 +262,7 @@ export const EmbeddingSpaceLab: React.FC = () => {
   return (
     <div className="space-y-5">
       <StudioPageHeader
-        stepBadge="Studio 03"
+        stepBadge="Module 05"
         title="Embedding Space, Anisotropy & Retrieval Engines"
         oneLiner="Watch vectors collapse into a narrow cone and drift off-target under proprietary domain shift."
         accent="blue"
