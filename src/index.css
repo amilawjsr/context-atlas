@@ -3,14 +3,14 @@
 
 :root {
   --bg-page: #ffffff;
-  --bg-sidebar: #f9fafb;
+  --bg-sidebar: #fafafa;
   --bg-card: #ffffff;
-  --bg-subtle: #f3f4f6;
-  --bg-canvas: #fafafa;
-  --border-color: #e5e7eb;
-  --border-strong: #111827;
-  --text-primary: #0a0a0a;
-  --text-secondary: #374151;
+  --bg-subtle: #f4f4f6;
+  --bg-canvas: #f9fafb;
+  --border-color: #e6e7ec;
+  --border-strong: #111113;
+  --text-primary: #09090b;
+  --text-secondary: #40434e;
   --text-muted: #6b7280;
   --accent-blue: #2563eb;
   --accent-cyan: #0891b2;
@@ -18,22 +18,22 @@
   --accent-emerald: #059669;
   --accent-amber: #d97706;
   --accent-crimson: #e11d48;
-  --grid-dot: rgba(17, 24, 39, 0.10);
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --grid-dot: rgba(9, 9, 11, 0.08);
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 .dark {
-  --bg-page: #0a0a0c;
-  --bg-sidebar: #0f1014;
+  --bg-page: #09090b;
+  --bg-sidebar: #0e0f13;
   --bg-card: #121318;
-  --bg-subtle: #1c1d24;
-  --bg-canvas: #0d0e12;
-  --border-color: #262730;
-  --border-strong: #e4e4e7;
+  --bg-subtle: #1b1d24;
+  --bg-canvas: #0d0e13;
+  --border-color: #252732;
+  --border-strong: #f4f4f5;
   --text-primary: #fafafa;
-  --text-secondary: #d4d4d8;
+  --text-secondary: #d4d4dc;
   --text-muted: #9ca3af;
   --accent-blue: #60a5fa;
   --accent-cyan: #22d3ee;
@@ -41,25 +41,24 @@
   --accent-emerald: #34d399;
   --accent-amber: #fbbf24;
   --accent-crimson: #fb7185;
-  --grid-dot: rgba(255, 255, 255, 0.11);
+  --grid-dot: rgba(255, 255, 255, 0.09);
 }
 
 html {
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  font-size: 16px;
+  font-size: 16.5px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 html.large-text {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  line-height: 1.58;
+  line-height: 1.55;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -73,38 +72,36 @@ code, pre, .font-mono {
   font-family: var(--font-mono);
 }
 
-/* Crisp blueprint dot grid */
 .studio-canvas {
   background-color: var(--bg-canvas);
   background-image: radial-gradient(var(--grid-dot) 1.1px, transparent 1.1px);
-  background-size: 20px 20px;
+  background-size: 22px 22px;
 }
 
-/* Enterprise crisp card */
 .studio-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 12px -6px rgba(9, 9, 11, 0.06);
 }
 
 .studio-card-bold {
   background-color: var(--bg-card);
-  border: 1.5px solid var(--border-color);
-  border-radius: 1.125rem;
-  box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 36px -18px rgba(9, 9, 11, 0.12);
 }
 
 .dark .studio-card-bold {
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.7);
 }
 
-/* React Flow theme polish */
+/* React Flow polish */
 .react-flow__controls {
   border: 1px solid var(--border-color) !important;
-  border-radius: 0.75rem !important;
+  border-radius: 0.85rem !important;
   overflow: hidden;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.14) !important;
 }
 
 .react-flow__controls-button {
@@ -112,22 +109,17 @@ code, pre, .font-mono {
   border-bottom: 1px solid var(--border-color) !important;
   color: var(--text-primary) !important;
   fill: var(--text-primary) !important;
-  width: 34px !important;
-  height: 34px !important;
-}
-
-.react-flow__controls-button:hover {
-  background: var(--bg-subtle) !important;
+  width: 36px !important;
+  height: 36px !important;
 }
 
 .react-flow__minimap {
   border: 1px solid var(--border-color) !important;
-  border-radius: 0.75rem !important;
+  border-radius: 0.85rem !important;
   overflow: hidden;
   background: var(--bg-card) !important;
 }
 
-/* Animated SVG flow strokes */
 @keyframes dashFlow {
   to {
     stroke-dashoffset: -28;
@@ -165,7 +157,6 @@ code, pre, .font-mono {
   animation: pulseBeacon 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-/* Crisp range slider */
 input[type='range'].studio-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -173,7 +164,6 @@ input[type='range'].studio-slider {
   height: 7px;
   border-radius: 999px;
   background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
   outline: none;
   cursor: pointer;
 }
@@ -181,27 +171,23 @@ input[type='range'].studio-slider {
 input[type='range'].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--text-primary);
   border: 3px solid var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   cursor: grab;
   transition: transform 0.14s ease;
 }
 
-input[type='range'].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-}
-
 input[type='range'].studio-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--text-primary);
   border: 3px solid var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   cursor: grab;
 }
 
