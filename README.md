@@ -1,43 +1,42 @@
 # Context Atlas
 
-**An interactive, first-principles visual field guide to RAG, GraphRAG, Agentic Search, and Context Engineering.**
+**See how machines find the right page.** RAG, vector search, hybrid search, GraphRAG, agents and context engineering, explained with moving pictures and very few words.
 
-Live site: **[https://amilawjsr.github.io/context-atlas/](https://amilawjsr.github.io/context-atlas/)**
+Live site: **[amilawjsr.github.io/context-atlas](https://amilawjsr.github.io/context-atlas/)**
 
----
+## What is inside
 
-## Frontend Stack & Architecture
+- **Journey.** One question, one spark of light, 14 chapters. It starts with a single idea (an AI can only think about what its light touches) and builds up to agents and context engineering. Scroll, swipe, use the arrow keys, or press play.
+- **Myths.** Nine claims. You vote, then the picture answers.
+- **Map.** Every idea, technique and paper on one sea chart, with the links between them. Each technique opens a small animated flow, where it shines and where it breaks.
 
-- **React 19 + TypeScript + Vite + Tailwind CSS v4**
-- **React Flow (`@xyflow/react`)** for silky-smooth native pan, zoom, minimap, and clickable architecture graph exploration (with a dedicated Mobile Cards view for small screens).
-- **Framer Motion** for tactile page transitions and animated interactive controls.
-- **Inter + JetBrains Mono** typography on a clean high-contrast white-and-black Stripe-inspired workspace (with Dark Mode toggle).
+## How it is built
 
-## 13 Interactive Learning Modules (Grouped Into 4 Phases)
+- React 19, TypeScript and Vite
+- three.js with custom shaders for the particle world
+- d3 zoom and contours for the map
+- motion for interface transitions
 
-- **Phase 1 (Start Here):** Live RAG Playground (with real documents and live sabotage switches), Interactive React Flow System Map.
-- **Phase 2 (Core Retrieval):** 7-Stage Failure Cascade, Chunking Studio (Cookbook analogy), Embedding Space & ANN (Supermarket vs Broom Closet analogy).
-- **Phase 3 (Advanced AI):** GraphRAG Detective Board & Failure Switchboard, Context Rot Lab, Agentic Search Detective Control Graph.
-- **Phase 4 (Mastery & Truth):** All 23 RAG Techniques Constellation, Myth-Busting Arena, SLMs & 6 Hard Systems Dependencies, Can / Cannot & Stack Builder, 16 Landmark Research Papers (2020 to 2026).
+| Folder | What it holds |
+| --- | --- |
+| `src/data` | All words: chapters, myths, map places, papers |
+| `src/scenes` | One small function per picture |
+| `src/engine` | The particle renderer and the optional sound |
+| `src/map` | The sea chart and the animated flows |
+| `src/components` | Pages and controls |
 
-## Local Development
+The vector search scene runs a real greedy search over a real 1,200 point graph. The number of points it checks is counted, not made up. Bars marked "not to scale" show direction only.
+
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build for production:
+## Contribute
 
-```bash
-npm run build
-```
-
-## Contributing & Support
-
-- Star this repository on GitHub if you find Context Atlas useful.
-- Contributions are welcome via Pull Requests. See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Configure your PayPal donation URL in [src/config/links.ts](src/config/links.ts).
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Repository and donation links live in [src/data/links.ts](src/data/links.ts).
 
 ## License
 
