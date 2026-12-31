@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <defs>
-    <linearGradient id="caFavAccent" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#10B981" />
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="36" height="36" rx="11" fill="#09090B" />
-  <rect x="7" y="7" width="26" height="26" rx="6.5" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2" />
-  <path d="M20 10L28.5 16.5L20 23L11.5 16.5L20 10Z" fill="url(#caFavAccent)" />
-  <path d="M11.5 22.5L20 29L28.5 22.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="20" cy="16.5" r="2.2" fill="#09090B" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#071626"/><path d="M17 10.500L31 5v13z" fill="#ffb650" opacity=".85"/><path d="M12 13h6l2 13H10z" fill="#f4f8f8"/><path d="M12 8.500h6V12h-6z" fill="#ffb650"/><path d="M11 8l4-4.500L19 8z" fill="#ff6f5e"/></svg>

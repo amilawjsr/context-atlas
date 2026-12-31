@@ -1,22 +1,23 @@
 # Contributing to Context Atlas
 
-Thank you for helping make **Context Atlas** the sharpest open-source visual reference for RAG, GraphRAG, Agentic Search, and Context Engineering!
+Thank you for helping. The rule is simple: **if a picture can say it, do not write it.**
 
-## Ways to Contribute
+## Add a technique or a paper
 
-1. **Add a New RAG Technique or Research Paper**:
-   - Edit [`src/data/ragData.ts`](src/data/ragData.ts) to add entries to `RAG_TAXONOMY` or `RESEARCH_PAPERS`.
-   - Include honest **fatal weaknesses**, real benchmarks/citations, and concise execution flows.
-2. **Enhance or Add an Interactive Visual Lab**:
-   - Create a self-contained visual lab inside `src/components/labs/`.
-   - Prioritize **interactive visual intuition over walls of text**. Every concept should be manipulable with sliders, toggles, or animated diagrams.
-   - Ensure generous typography, WCAG AAA readability in both Light & Dark modes, and responsive mobile layouts.
-3. **Fix Bugs or Improve Accessibility**:
-   - Open an issue or PR with a brief description and screenshot.
+1. Papers go in [`src/data/papers.ts`](src/data/papers.ts). Check the title, first author and year against the source.
+2. Techniques go in [`src/data/atlas.ts`](src/data/atlas.ts). Give each one an honest `good` and an honest `breaks`.
+3. The flow is a short script such as `q>w,v | w,v>f | f>k`. Letters are named in `nodes`. The map draws and animates it for you.
 
-## Pull Request Checklist
+## Add or change a picture
 
-- [ ] `npm run build` passes with zero TypeScript or Vite errors.
-- [ ] Tested on both desktop and mobile viewports.
-- [ ] Tested in both Light and Dark themes, and with the `A+` large-text mode enabled.
-- [ ] Claims and research benchmarks cite primary papers or verifiable engineering reports.
+1. Words live in [`src/data/journey.ts`](src/data/journey.ts). One short sentence for each beat.
+2. The matching scene lives in `src/scenes`. A scene says where particles, labels, lines and the spark go.
+3. Use `f.tall` to lay the scene out for phones.
+
+## Before you open a pull request
+
+- [ ] `npm run build` passes
+- [ ] `node scripts/pr-audit.mjs` passes
+- [ ] Checked at 1440 px and 390 px wide, with no overlaps and no sideways scroll
+- [ ] Checked with reduced motion turned on
+- [ ] Claims point to a primary source
