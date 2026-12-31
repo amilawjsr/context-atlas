@@ -12,6 +12,7 @@ export const Close = () => <I d="M6 6l12 12M18 6L6 18" />;
 export const Menu = () => <I d="M4 7h16M4 12h16M4 17h10" />;
 export const Search = () => <I d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20" />;
 export const Sound = () => <I d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" />;
+export const SoundLow = () => <I d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 010 6" />;
 export const Mute = () => <I d="M4 10v4h3l5 4V6L7 10zM16.5 9.5l5 5M21.5 9.5l-5 5" />;
 export const Out = () => <I d="M8 16L17 7M9.5 7H17v7.5" width="16" height="16" />;
 export const Star = () => <I d="M12 4l2.5 5.2 5.5.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.500-.8z" />;

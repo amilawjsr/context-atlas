@@ -10,6 +10,8 @@ Live site: **[amilawjsr.github.io/context-atlas](https://amilawjsr.github.io/con
 - **Myths.** Nine claims. You vote, then the picture answers.
 - **Map.** Every idea, technique and paper on one sea chart, with the links between them. Each technique opens a small animated flow, where it shines and where it breaks.
 
+The background music is "Steadfast Horizon" by Amila Wijesooriya, made with ACE Music. It starts softly after the first tap. The speaker button at the top changes the volume or turns it off.
+
 ## How it is built
 
 - React 19, TypeScript and Vite
@@ -21,7 +23,7 @@ Live site: **[amilawjsr.github.io/context-atlas](https://amilawjsr.github.io/con
 | --- | --- |
 | `src/data` | All words: chapters, myths, map places, papers |
 | `src/scenes` | One small function per picture |
-| `src/engine` | The particle renderer and the optional sound |
+| `src/engine` | The particle renderer and the background music |
 | `src/map` | The sea chart and the animated flows |
 | `src/components` | Pages and controls |
 

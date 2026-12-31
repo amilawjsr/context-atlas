@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Heart, Mark, Star } from './components/Icons';
 import { Journey } from './components/Journey';
 import { Myths } from './components/Myths';
+import { Volume } from './components/Volume';
 import { LINKS } from './data/links';
 
 const Atlas = lazy(() => import('./map/Atlas'));
@@ -38,6 +39,7 @@ export default function App() {
           ))}
         </nav>
         <div className="top-end">
+          <Volume />
           <a className="icon" href={LINKS.repo} target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub"><Star /></a>
           <a className="icon" href={LINKS.donate} target="_blank" rel="noopener noreferrer" aria-label="Donate with PayPal"><Heart /></a>
         </div>
