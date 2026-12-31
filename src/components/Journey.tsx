@@ -1,14 +1,20 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BEATS, CHAPTERS, pick } from '../data/journey';
 import { LINKS } from '../data/links';
 import type { Beat } from '../engine/types';
 import { sceneA } from '../scenes/journey-a';
 import { sceneB } from '../scenes/journey-b';
 import { P } from '../scenes/palettes';
-import { Choice, Deep, Spoken } from './Bits';
-import { Close, Heart, Menu, Next, Pause, Play, Star } from './Icons';
+import { Choice, Spoken } from './Bits';
+import { Close, Heart, Look, Menu, Next, Pause, Play, Star } from './Icons';
 import { Stage, type StageHandle } from './Stage';
+
+const load = () => import('./Closer');
+const Closer = lazy(load);
+/** A soft paper colour for each chapter. */
+const TONE: Record<string, string> = { light: '#bfd9e3', frozen: '#c5d6ea', window: '#c9d3f0', cut: '#bfe0d6', place: '#bcdce8', fast: '#c6e3c4', two: '#eecbd8', twice: '#f2cdbd', graph: '#e9c9cf', whole: '#e0cde6', steer: '#f8d6b0', tend: '#cfe4e2', rewind: '#c8e0ef', day: '#d3e8ee' };
+const isCloser = () => location.hash.endsWith('/closer');
 
 const SKY = { light: P.shore, frozen: P.frozen, window: P.window, cut: P.cut, place: P.place, fast: P.fast, two: P.two, twice: P.twice, graph: P.graph, whole: P.whole, steer: P.steer, tend: P.tend, rewind: P.rewind, day: P.day } as Record<string, Beat['palette']>;
 const TRACK: Beat[] = BEATS.map((b) => ({ id: b.id, scene: sceneA[b.id] ?? sceneB[b.id], palette: SKY[b.chapter.id], hold: b.first && b.index ? 1.5 : 0 }));
@@ -20,7 +26,7 @@ export function Journey({ beat, onRoute, onInk }: Props) {
   const first = useMemo(() => Math.max(0, BEATS.findIndex((b) => b.id === beat || b.chapter.id === beat)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(first);
   const [vals, setVals] = useState<Record<number, number>>({});
-  const [deep, setDeep] = useState(false);
+  const [deep, setDeep] = useState(isCloser);
   const [menu, setMenu] = useState(false);
   const [auto, setAuto] = useState(false);
   const stage = useRef<StageHandle>(null);
@@ -30,8 +36,7 @@ export function Journey({ beat, onRoute, onInk }: Props) {
 
   const onBeat = useCallback((n: number) => {
     setI(n);
-    setDeep(false);
-    history.replaceState(null, '', `#/journey/${BEATS[n].id}`);
+    if (!isCloser()) history.replaceState(null, '', `#/journey/${BEATS[n].id}`);
   }, []);
 
   useEffect(() => onInk(dark), [dark, onInk]);
@@ -44,9 +49,9 @@ export function Journey({ beat, onRoute, onInk }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input')) return;
+      if (isCloser() || (e.target as HTMLElement).closest('input')) return;
       const d = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 } as Record<string, number>)[e.key];
-      if (e.key === 'Escape') { setDeep(false); setMenu(false); }
+      if (e.key === 'Escape') setMenu(false);
       if (!d || (e.key === ' ' && (e.target as HTMLElement).closest('button,a'))) return;
       e.preventDefault();
       setAuto(false);
@@ -73,6 +78,30 @@ export function Journey({ beat, onRoute, onInk }: Props) {
     return () => clearTimeout(id);
   }, [auto, i, v]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The close-up has its own address, so the back button closes it and a link can open it.
+  useEffect(() => {
+    const sync = () => setDeep(isCloser());
+    addEventListener('popstate', sync);
+    addEventListener('hashchange', sync);
+    return () => {
+      removeEventListener('popstate', sync);
+      removeEventListener('hashchange', sync);
+    };
+  }, []);
+  useEffect(() => stage.current?.rest(deep), [deep]);
+  const open = () => {
+    setAuto(false);
+    history.pushState({ closer: true }, '', `#/journey/${b.id}/closer`);
+    setDeep(true);
+  };
+  const close = () => {
+    if (history.state?.closer) history.back();
+    else {
+      history.replaceState(null, '', `#/journey/${b.id}`);
+      setDeep(false);
+    }
+  };
+
   const hero = b.id === 'hero', last = b.id === 'end';
   const next = () => {
     setAuto(false);
@@ -89,6 +118,7 @@ export function Journey({ beat, onRoute, onInk }: Props) {
             <h1>Context Atlas</h1>
             <p>How machines find the right page</p>
             <button type="button" className="go" onClick={() => stage.current?.go(1)}>Follow the spark</button>
+            <button type="button" className="how look" onPointerEnter={load} onClick={open}><Look />Look closer</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -112,7 +142,7 @@ export function Journey({ beat, onRoute, onInk }: Props) {
           </AnimatePresence>
           <div className="acts">
             {b.choices && <Choice options={b.choices} value={v} onPick={(n) => { setAuto(false); choose(n); }} label={say} />}
-            {(b.deep || b.paper) && <button type="button" className="how" aria-expanded={deep} onClick={() => { setAuto(false); setDeep(!deep); }}>How it works</button>}
+            <button type="button" className="how look" onPointerEnter={load} onClick={open}><Look />Look closer</button>
             {last && (
               <>
                 <button type="button" className="go" onClick={() => onRoute('map')}>Open the map</button>
@@ -123,7 +153,9 @@ export function Journey({ beat, onRoute, onInk }: Props) {
         </div>
       )}
 
-      <Deep open={deep} text={b.deep} paperId={b.paper} onClose={() => setDeep(false)} />
+      <AnimatePresence>
+        {deep && <Suspense key="closer" fallback={null}><Closer beat={b.id} tone={TONE[b.chapter.id]} start={b.id === 'moves' ? v : 0} paperId={b.paper} onClose={close} /></Suspense>}
+      </AnimatePresence>
 
       <div className="dock">
         <button type="button" className="icon" onClick={() => setMenu(true)} aria-label="Chapters"><Menu /></button>

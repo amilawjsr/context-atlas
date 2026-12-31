@@ -227,6 +227,7 @@ export default function Atlas({ id, onRoute }: { id?: string; onRoute: (r: strin
                 {place.good && <p className="fact good"><b>Shines</b>{place.good}</p>}
                 {place.breaks && <p className="fact bad"><b>Breaks</b>{place.breaks}</p>}
                 {place.see && <button type="button" className="go wide" onClick={() => onRoute(`journey/${place.see}`)}>Watch it in the journey</button>}
+                {place.see && <button type="button" className="how wide" onClick={() => onRoute(`journey/${place.see}/closer`)}>Look closer, step by step</button>}
                 {place.papers?.map((p) => <PaperLink key={p} id={p} />)}
                 <div className="near">{map.edges.filter((e) => e.includes(picked) && !e.some((s) => s.kind === 'paper')).map(([a, b]) => (a === picked ? b : a)).map((s) => <button key={s.id} type="button" onClick={() => open(s.id)}>{s.name}</button>)}</div>
               </>
