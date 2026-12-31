@@ -14,6 +14,12 @@ Thank you for helping. The rule is simple: **if a picture can say it, do not wri
 2. The matching scene lives in `src/scenes`. A scene says where particles, labels, lines and the spark go.
 3. Use `f.tall` to lay the scene out for phones.
 
+## Add or change a close-up
+
+1. The "Look closer" lessons live in `src/lessons`. Each has three to five steps and one small drawing function.
+2. Start with something from daily life, then what really happens, then the catch.
+3. Draw with the pieces in `kit.tsx`. Keep them on stage between steps, so they glide instead of jumping.
+
 ## Before you open a pull request
 
 - [ ] `npm run build` passes

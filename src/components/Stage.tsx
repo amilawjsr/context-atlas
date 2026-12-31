@@ -6,6 +6,8 @@ export interface StageHandle {
   go: (i: number, jump?: boolean) => void;
   value: (i: number, v: number) => void;
   replay: () => void;
+  /** Rests the 3D world while something covers it. */
+  rest: (on: boolean) => void;
 }
 
 interface Props {
@@ -73,6 +75,7 @@ export function Stage({ beats, reader, start, onBeat, onTouch, ref, children }: 
     },
     value: (i, v) => engine.current?.setValue(i, v),
     replay: () => engine.current?.replay(),
+    rest: (on) => (on ? engine.current?.stop() : engine.current?.start()),
   }), [beats.length]);
 
   return (
