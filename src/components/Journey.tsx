@@ -2,13 +2,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BEATS, CHAPTERS, pick } from '../data/journey';
 import { LINKS } from '../data/links';
-import { Score } from '../engine/sound';
 import type { Beat } from '../engine/types';
 import { sceneA } from '../scenes/journey-a';
 import { sceneB } from '../scenes/journey-b';
 import { P } from '../scenes/palettes';
 import { Choice, Deep, Spoken } from './Bits';
-import { Close, Heart, Menu, Mute, Next, Pause, Play, Sound, Star } from './Icons';
+import { Close, Heart, Menu, Next, Pause, Play, Star } from './Icons';
 import { Stage, type StageHandle } from './Stage';
 
 const SKY = { light: P.shore, frozen: P.frozen, window: P.window, cut: P.cut, place: P.place, fast: P.fast, two: P.two, twice: P.twice, graph: P.graph, whole: P.whole, steer: P.steer, tend: P.tend, rewind: P.rewind, day: P.day } as Record<string, Beat['palette']>;
@@ -24,9 +23,7 @@ export function Journey({ beat, onRoute, onInk }: Props) {
   const [deep, setDeep] = useState(false);
   const [menu, setMenu] = useState(false);
   const [auto, setAuto] = useState(false);
-  const [sound, setSound] = useState(false);
   const stage = useRef<StageHandle>(null);
-  const score = useRef<Score | null>(null);
   const b = BEATS[i];
   const v = vals[i] ?? 0;
   const dark = !TRACK[i].palette.night;
@@ -75,15 +72,6 @@ export function Journey({ beat, onRoute, onInk }: Props) {
     }, i === 0 ? 3500 : 6800);
     return () => clearTimeout(id);
   }, [auto, i, v]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => { score.current?.chapter(b.chapterIndex); }, [b.chapterIndex]);
-  useEffect(() => { score.current?.note(i); }, [i]);
-  useEffect(() => () => score.current?.stop(), []);
-  const toggleSound = () => {
-    if (sound) { score.current?.stop(); score.current = null; }
-    else { score.current = new Score(); score.current.start(b.chapterIndex); }
-    setSound(!sound);
-  };
 
   const hero = b.id === 'hero', last = b.id === 'end';
   const next = () => {
@@ -146,7 +134,6 @@ export function Journey({ beat, onRoute, onInk }: Props) {
             return <span key={c.id} style={{ flexGrow: c.beats.length }}><i style={{ transform: `scaleX(${fill})` }} /></span>;
           })}
         </button>
-        <button type="button" className="icon" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>{sound ? <Sound /> : <Mute />}</button>
         <button type="button" className="icon" onClick={() => setAuto(!auto)} aria-pressed={auto} aria-label={auto ? 'Pause' : 'Play the journey'}>{auto ? <Pause /> : <Play />}</button>
         <button type="button" className="icon solid" disabled={last} onClick={next} aria-label="Next"><Next /></button>
       </div>
